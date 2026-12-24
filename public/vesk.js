@@ -1,5 +1,5 @@
 /* ===== Vesk behaviour (runs on the host) ===== */
-function entities(){const L=[];const add=(o,id,veh,loud)=>{const v=veh&&vs.find(v=>v.id===veh);L.push(v?{id,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,veh:v,loud:3,h:1.4}:{id,x:o.x,y:o.y,z:o.z,vx:o.vx||0,vz:o.vz||0,loud,h:1.15})};if(pl&&!pl.dead)add(pl,net.id,pl.veh,pl.loud);for(const r of rem.values())if(!r.dead)add(r,r.id,r.veh,r.loud);return L}
+function entities(){const L=[];const add=(o,id,veh,loud)=>{const v=veh&&vs.find(v=>v.id===veh);L.push(v?{id,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,veh:v,loud:3,h:1.4}:{id,x:o.x,y:o.y,z:o.z,vx:o.vx||0,vz:o.vz||0,loud,h:o.crouch?.75:1.15})};if(pl&&!pl.dead)add(pl,net.id,pl.veh,pl.loud);for(const r of rem.values())if(!r.dead)add(r,r.id,r.veh,r.loud);return L}
 function hitEnt(t,d,x,z,kx=0,kz=0,slow=0){if(t.veh)return vehHurt(t.veh,d);if(t.id===net.id){hurtPl(d,x,z);pl.vx+=kx;pl.vz+=kz;if(slow)pl.slow=1.6}else emit('d',t.id,V.round(d),V.round(x),V.round(z),V.round(kx),V.round(kz),slow)}
 function addBolt(x,y,z,vx,vy,vz,d,kd){const a=[x,y,z,vx,vy,vz].map(v=>V.round(v*100)/100);bolts.push({x,y,z,vx,vy,vz,t:3.4,d,kd});emit('b',...a,d,kd);boltFx({x,y,z},kd)}
 function boltFx(p,kd){flash(p.x,p.y,p.z,5,VENT.map(v=>v*1.6+.2),.08);tone(.12,kd===3?1500:kd===1?1100:820,240,.13,p,'sawtooth')}
