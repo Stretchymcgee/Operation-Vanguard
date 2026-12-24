@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Operation Vanguard</title>
-<meta name="claude:search" content="Operation Vanguard is a first-person sci-fi shooter where a squad of up to four holds an outpost against endless waves of alien Vesk. A wave survival or horde mode game with ten map types laid out at random, day, dusk and night, 64 weapons with optics, ammo and attachments, drivable truck, tank and mech, and levels that unlock helmets, armor and weapon skins. Plays with touch, keyboard and mouse, or gamepad.">
+<meta name="claude:search" content="Operation Vanguard is a first-person sci-fi shooter where a squad of up to four holds an outpost against endless waves of alien Vesk, or fights in Team deathmatch, Free for all and Capture the flag with bots filling empty spots. It has ten map types laid out at random, day, dusk and night, 72 weapons with optics, ammo and attachments, drivable truck, tank and mech, and levels that unlock helmets, armor and weapon skins. Plays with touch, keyboard and mouse, or gamepad.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!--PWA-->
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 #vit i{display:block;height:13px;background:#1b0f18a0;border:1px solid #fff4e680;transform:skewX(-18deg);overflow:hidden}
 #vit i+i{height:7px;width:64%;margin:4px auto 0}
 #vit b{display:block;height:100%;width:100%;transform-origin:50% 50%;background:var(--shield)}
-#vit i+i b{background:var(--ink)}
+#vit i+i b{background:var(--ink)}#vit #ari b{background:#6fe08a}#pow{position:absolute;left:50%;transform:translateX(-50%);top:calc(104px + var(--t));white-space:pre;text-align:center;font:600 16px/1.3 "Saira Condensed",sans-serif;color:#ffd98a}
 #vit.low i:first-child{animation:bl .35s infinite alternate}@keyframes bl{to{background:#ff3a1a;border-color:#ff3a1a}}
 #radar{position:absolute;left:calc(12px + var(--l));top:calc(10px + var(--t));width:104px;height:104px}
 #info{position:absolute;right:calc(14px + var(--r));top:calc(10px + var(--t));text-align:right;font:600 16px/1.2 "Saira Condensed",sans-serif}
@@ -71,7 +71,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hud" hidden>
 <div id="vig"></div><div id="dmg"></div><div id="scope"></div>
 <canvas id="radar" width="208" height="208" aria-label="Motion tracker"></canvas>
-<div id="vit"><i><b id="sh"></b></i><i><b id="hp"></b></i><div id="vbar" hidden><span id="vn"></span><i><b id="vb"></b></i></div></div><div id="squad"></div><div id="tags"></div>
+<div id="vit"><i><b id="sh"></b></i><i><b id="hp"></b></i><i id="ari" hidden><b id="arb"></b></i><div id="vbar" hidden><span id="vn"></span><i><b id="vb"></b></i></div></div><div id="squad"></div><div id="pow"></div><div id="tags"></div>
 <div id="boss" hidden><span id="bn"></span><i><b id="bh"></b></i></div>
 <div id="info"><div class="n" id="score">0</div><div id="cash"></div><div id="wv"></div><div id="left"></div><div id="lives"></div></div>
 <div id="ammo"><div class="n"><span id="mag"></span> <small id="res"></small></div><div id="wn"></div><div id="gr"></div></div>
@@ -88,6 +88,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 <button data-k="melee" aria-label="Melee" style="right:calc(114px + var(--r));bottom:calc(74px + var(--b))"><svg viewBox="0 0 24 24"><path d="M6 11V7h3v4M9 7V5h3v6M12 6h3v5M15 8h3v7l-3 5H8l-3-5v-4h7"/></svg></button>
 <button data-k="nade" aria-label="Grenade" style="right:calc(108px + var(--r));bottom:calc(138px + var(--b))"><svg viewBox="0 0 24 24"><circle cx="11" cy="15" r="6"/><path d="M11 9V5h4l3 4"/></svg></button>
 <button data-k="aim" aria-label="Aim" style="right:calc(44px + var(--r));bottom:calc(166px + var(--b))">Aim</button>
+<button data-k="portal" aria-label="Place portal" hidden style="right:calc(172px + var(--r));bottom:calc(150px + var(--b));border-color:#8f7bff">Portal</button>
 <button data-k="swap" aria-label="Swap weapon" style="right:calc(108px + var(--r));bottom:calc(202px + var(--b))"><svg viewBox="0 0 24 24"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg></button>
 </div>
 </div>
@@ -106,6 +107,9 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .opt:disabled,.card:disabled{opacity:.5;cursor:default}.big{padding:8px 12px;text-align:left;font-size:20px}.opt small{display:block;font:400 13px/1.25 Saira,sans-serif}
 .mod{flex:1 1 150px;text-align:left;padding:8px 11px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}.card{position:relative;text-align:left;padding:8px 10px;min-height:52px;background:#1b0f18a0;border:1px solid #fff4e640}.card b{display:block;font-size:18px}.card span{font:400 13px/1.2 Saira,sans-serif}.sw{position:absolute;right:8px;bottom:8px;width:20px;height:20px}
+#tabs{gap:5px}#tabs .opt{padding:0 9px}
+@media(orientation:portrait){#pow{left:calc(12px + var(--l));transform:none;text-align:left;top:calc(172px + var(--t))}#squad{top:calc(244px + var(--t))}}
+.modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .swb{width:44px;height:44px;border:2px solid #0006}.swb[aria-pressed=true]{border:4px solid var(--ink)}
 h3,h4{font:800 21px/1.1 "Saira Condensed",sans-serif;margin:4px 0 0}h4{font-size:18px}h3 small{font-weight:500;color:var(--dim)}
 .note{margin:0;font-size:14px;color:var(--dim)}.note:empty{display:none}.fld{display:flex;gap:10px;align-items:center}
@@ -130,14 +134,15 @@ input[type=text],input:not([type]),select{font:16px Saira,sans-serif;min-height:
 <label>Auto-fire when on target <input type="checkbox" id="auto"></label>
 <label>Invert look <input type="checkbox" id="inv"></label>
 <label>High detail (shadows, resolution) <input type="checkbox" id="hq"></label></div>
-<p id="keys">Keyboard: WASD move, mouse aim, left click fire, right click zoom or tank turret, Space jump, Shift sprint, R reload, Q or wheel swap weapon or seat, G grenade, F melee, E use or exit, B setup shop, X mech self-destruct, Esc pause.</p>
+<p id="keys">Keyboard: WASD move, mouse aim, left click fire, right click zoom or tank turret, Space jump, Shift sprint, R reload, Q or wheel swap weapon or seat, G grenade, F melee, E use or exit, B setup shop, T place portal, hold Space to fly a jetpack, X mech self-destruct, Esc pause.</p>
 <button class="opt" id="inst">Install on this device</button><p class="note" id="insth" hidden>iPhone or iPad: open the Share menu and choose Add to Home Screen. Android or computer: open the browser menu and choose Install app. You can also <a href="download" style="color:inherit">download the game as one file</a> to play solo offline.</p>
 <div class="row"><button class="go" id="resume">Resume</button><button class="opt" id="quit">Quit match</button></div></div>
-<div class="ov dark" id="over" hidden><h2>The line has broken</h2><p id="ot"></p><div id="xpb"></div><div id="stats"></div><div id="unl"></div><div class="row"><button class="go" id="again">Deploy again</button><button class="opt" id="home">Menu</button></div></div>
+<div class="ov dark" id="over" hidden><h2 id="oh"></h2><p id="ot"></p><div id="xpb"></div><div id="stats"></div><div id="unl"></div><div class="row"><button class="go" id="again">Deploy again</button><button class="opt" id="home">Menu</button></div></div>
 <script src="engine.js"></script>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="game.js"></script>
+<script src="modes.js"></script>
 <script src="vesk.js"></script>
 <script src="models.js"></script>
 <script src="play.js"></script>

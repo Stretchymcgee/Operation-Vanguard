@@ -38,7 +38,7 @@ const MODS=[
 ['thick','Thick hides','Every Vesk has 30% more health.',.3],['swift','Fever blood','Vesk move and attack 25% faster.',.35],['blind','Jammed tracker','Your motion tracker goes dark.',.2],['thin','Cracked emitters','Shields hold a third less charge.',.4],['pop','Volatile dead','Dead Vesk burst a moment later. It hurts them too.',.2],['scarce','Lean supply','Fewer ammo drops, no field medkits.',.25],['light','Low gravity','Everyone jumps higher and falls slower.',.15],['swarm','Nest opened','Extra swarmers join every wave.',.3],['heavy','Heavy armor','Maulers and other heavies come more often.',.35],['dark','Lights out','Night falls, whatever the hour.',.2]];
 const DIFF=[['Recruit',.55,.8,.5],['Soldier',1,1,1],['Veteran',1.45,1.15,1.5],['Nightmare',2.1,1.35,2.2]];
 
-/* ===== Weapons: 8 classes of 8 ===== */
+/* ===== Weapons: 9 classes of 8 ===== */
 const CLS={
 ar:{n:'Assault',head:1.5,zoom:1.35,rl:1.8,kick:.6,x:10,rs:6,auto:1,fall:55},
 smg:{n:'SMG',head:1.4,zoom:1.2,rl:1.5,kick:.42,x:12,rs:7,auto:1,fall:24},
@@ -47,7 +47,8 @@ pi:{n:'Pistol',head:2.2,zoom:1.6,rl:1.2,kick:1.1,x:6,rs:7,fall:40},
 mk:{n:'Marksman',head:2.4,zoom:2.8,scope:1,rl:2,kick:1.3,x:5,rs:5,fall:200},
 hv:{n:'Heavy',head:1.2,zoom:1.35,rl:3,kick:1.2,x:16,rs:4,slow:.88,fall:80},
 si:{n:'Silent',head:2.7,zoom:1.6,rl:1.6,kick:.5,x:7,rs:6,quiet:1,fall:60},
-en:{n:'Energy',head:1.15,zoom:1.3,rl:1.8,kick:.3,x:9,rs:4,ion:2.6,fall:60}};
+en:{n:'Energy',head:1.15,zoom:1.3,rl:1.8,kick:.3,x:9,rs:4,ion:2.6,fall:60},
+la:{n:'Launcher',head:1,zoom:1.35,rl:2.6,kick:1.6,x:16,rs:4,slow:.92,fall:200}};
 const CK=Object.keys(CLS),GOLDF=[1.6,.9,.4],BLUF=[.4,1.1,1.8];
 /* name, damage, seconds per shot, magazine, spread, extras */
 const WT={
@@ -58,7 +59,8 @@ pi:[['Pike',26,.2,10,.006],['Snub',40,.34,6,.012],['Quickdraw',18,.09,15,.014,{a
 mk:[['Longwatch',44,.33,14,.002],['Pilgrim',68,.6,8,.001],['Carver',36,.2,20,.004],['Skylark',58,.36,12,.001],['Headsman',150,1.2,5,0,{zoom:4.5}],['Tempest',40,.16,24,.004,{auto:1}],['Horizon',190,1.05,5,0,{zoom:4.5,pierce:1,rail:1}],['Eventide',240,.95,6,0,{zoom:5,pierce:1,rail:1}]],
 hv:[['Comet',230,.9,2,0,{k:'rk',r:5.5}],['Anvil',19,.085,100,.024,{auto:1}],['Thumper',130,.55,6,0,{k:'gl',r:4.2}],['Grinder',14,.042,160,.034,{auto:1,slow:.75}],['Furnace',9,.055,90,.09,{auto:1,k:'fl',pel:3,fall:9,burn:1}],['Hydra',95,.24,8,.02,{k:'rk',r:3.6,auto:1}],['Siegebreaker',34,.1,80,.016,{auto:1,pierce:1}],['Doomsday',620,1.6,1,0,{k:'rk',r:10,rs:6}]],
 si:[['Whisper',30,.17,14,.006],['Hush',11,.06,34,.018,{auto:1}],['Nightjar',88,.7,7,.001,{scope:1,zoom:3}],['Vesper',19,.095,28,.012,{auto:1}],['Thornbow',160,.95,1,0,{rl:.8,rs:30,k:'bo',zoom:2}],['Lullaby',26,.11,24,.008,{auto:1}],['Ghostline',170,.85,6,0,{scope:1,zoom:4}],['Silence',34,.1,30,.006,{auto:1}]],
-en:[['Storm coil',8,.07,60,.02,{auto:1,arc:1}],['Sunlance',10,.06,80,.003,{auto:1}],['Plasma caster',42,.24,20,.004,{k:'pl',r:1.8}],['Ion repeater',15,.09,48,.014,{auto:1}],['Tesla fork',14,.09,50,.02,{auto:1,arc:1,chain:2}],['Nova orb',160,.9,5,0,{k:'pl',r:5,big:1}],['Pulsar',24,.1,45,.008,{auto:1}],['Singularity',420,1.5,3,0,{k:'pl',r:8,big:1}]]};
+en:[['Storm coil',8,.07,60,.02,{auto:1,arc:1}],['Sunlance',10,.06,80,.003,{auto:1}],['Plasma caster',42,.24,20,.004,{k:'pl',r:1.8}],['Ion repeater',15,.09,48,.014,{auto:1}],['Tesla fork',14,.09,50,.02,{auto:1,arc:1,chain:2}],['Nova orb',160,.9,5,0,{k:'pl',r:5,big:1}],['Pulsar',24,.1,45,.008,{auto:1}],['Singularity',420,1.5,3,0,{k:'pl',r:8,big:1}]],
+la:[['Sparrow',160,.75,3,0,{k:'rk',r:4}],['Limpet',190,.6,5,0,{k:'st',r:4.2}],['Seeker',150,.8,4,0,{k:'hm',r:3.8}],['Skipjack',120,.4,8,.01,{k:'gl',r:3.8}],['Arcburst',150,.7,5,0,{k:'pl',r:5,ion:3,big:1}],['Scatterjack',110,1,4,0,{k:'cl',r:3.6,cl:6}],['Dragonfly',70,.17,14,.05,{k:'hm',r:2.6,auto:1}],['Worldender',420,1.8,1,0,{k:'hm',r:8,cl:8,rs:6}]]};
 const WPN={},WIDS=[];
 CK.forEach((c,ci)=>WT[c].forEach((r,i)=>{const id=c+i,b=CLS[c],x=r[5]||{};WPN[id]={id,c,i,...b,n:r[0],cn:b.n,dmg:r[1],rate:r[2],mag:r[3],spr:r[4],...x,col:c==='en'?BLUF:GOLDF,lvl:i?V.min(50,2+(i-1)*7+(ci*3)%7):1};WPN[id].res=V.ceil(WPN[id].mag*WPN[id].rs);WIDS.push(id)}));
 /* mounted guns, same shape as hand weapons */
@@ -114,7 +116,13 @@ const COLS={4:C('#d9cbb0'),5:C('#d9a430'),2:C('#26282e')};
 /* ===== Vehicles ===== */
 const VT={
 jackal:{n:'Jackal',cost:1200,hp:800,sp:21,ac:2.2,r:1.35,len:1.35,st:.62,turn:2.6,cam:[2.6,7.5],seats:['Driver','Turret','Passenger','Passenger'],d:'Fast 4-seat scout truck. One driver, one turret, two passengers with their own guns.'},
-guardian:{n:'Guardian',cost:2600,hp:1500,sp:11.5,ac:7,r:1.15,len:0,st:1.05,turn:9,cam:[4.2,6.4],seats:['Pilot'],d:'One-seat mech suit. Dual chain guns, a stomp, high speed and a self-destruct.'},
+guardian:{n:'Guardian',cost:2600,hp:1500,sp:11.5,ac:7,r:1.15,len:0,st:1.05,turn:9,cam:[4.2,6.4],seats:['Pilot'],d:'One-seat mech suit. Dual chain guns with 1,500 rounds, a stomp, high speed and a self-destruct.'},
 behemoth:{n:'Behemoth',cost:3200,hp:2800,sp:10,ac:1.6,r:1.95,len:1.6,st:.95,turn:1.5,cam:[4,10],seats:['Driver and cannon','Turret'],d:'Heavy tank. The driver fires the cannon and a second player takes the turret. Alone, you fire both.'}};
 const VK=Object.keys(VT);
+/* paint jobs for vehicles: a finish over any two colours */
+const VSK=[['Solid',0,1],['Woodland',10,3],['Racing stripes',11,6],['Carbon',12,9],['Digital',13,12],['Zebra',19,16],['Winter',18,20],['Metallic',15,25],['Magma',14,31],['Iridescent',17,38],['Galaxy',16,45]].map(s=>({n:s[0],p:s[1]?s[1]+.5:0,lvl:s[2]}));
+const NADES=[['Frag','Bounces, then a wide blast',1],['Sticky','Clings to walls, Vesk and vehicles',3],['Homing','Seeks the nearest target',6]];
+const POWT={jet:['Jetpack','Hold jump in the air to fly',[.4,.9,1.6]],speed:['Double speed','Run twice as fast for 1 minute',[1.6,1.2,.2]],armor:['Armor +25','',[.3,1.2,.5]],ammo:['Unlimited ammo','Bottomless magazines for 30 seconds',[1.7,.5,.15]],portal:['Portal kit','Place two linked portals',[1,.3,1.6]]};
+const TEAMN=['Blue','Red'],TEAMC=['#3f8fe0','#d8393a'],GMODES={pve:['Survival','Hold out against endless Vesk waves.'],tdm:['Team deathmatch','4 v 4. First team to 40 kills.'],ffa:['Free for all','8 fighters, no teams. First to 20 kills.'],ctf:['Capture the flag','4 v 4. First team to 3 captures.']};
+const PK={n:'player',pts:100,r:.4,sc:1,h:[1.68,.2,.02],b:[[.5,.33],[1.15,.38]]},VKB={jackal:{pts:500,r:1.4,h:[-9,.01,0],b:[[1,1.25],[1.7,.8]]},guardian:{pts:500,r:1.1,h:[-9,.01,0],b:[[1.2,.8],[2.6,.95]]},behemoth:{pts:500,r:2,h:[-9,.01,0],b:[[1.1,1.9],[1.9,1.2]]}};
 const xpNeed=l=>300+l*110;

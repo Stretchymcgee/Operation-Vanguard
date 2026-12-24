@@ -34,7 +34,7 @@ if(uGlow>.5){float f=pow(1.-abs(dot(n,v)),1.6);o=vec4(vC*vE*(.25+f*1.4),0.);retu
 vec3 a=vC;float em=max(vE,0.),rim=0.,spec=.12;
 vec3 an=abs(n);vec2 uv=an.y>.6?vW.xz:an.x>an.z?vW.zy:vW.xy;
 int m=vE<0.?int(-vE+.5):0;int pt=vE>=9.5?int(vE):0;vec3 glow=vec3(0.);
-if(pt>0){em=0.;rim=.7;spec=.5;vec3 q=vL*26.;vec2 pq=vec2(q.x+q.y*.6,q.z+q.y*.35);
+if(pt>0){em=0.;rim=.7;spec=.5;vec3 q=vL*(fract(vE)>.25?4.:26.);vec2 pq=vec2(q.x+q.y*.6,q.z+q.y*.35);
 if(pt==10){float k=fbm(pq*.55);a*=k>.55?.45:k>.4?.8:1.25;}
 else if(pt==11){a*=step(.5,fract((pq.x+pq.y)*.28))>.5?1.3:.4;}
 else if(pt==12){vec2 h=fract(pq*.9)-.5;a*=.55+.7*step(.3,max(abs(h.x),abs(h.y)));}
@@ -104,7 +104,14 @@ clear(){this.n.fill(0)}
 put(pr,m,c,e){const n=this.n[pr];if(n>=this.cap)return;this.n[pr]++;const a=this.a[pr];let o=n*16;a[o]=m[0];a[o+1]=m[1];a[o+2]=m[2];a[o+3]=m[9];a[o+4]=m[3];a[o+5]=m[4];a[o+6]=m[5];a[o+7]=m[10];a[o+8]=m[6];a[o+9]=m[7];a[o+10]=m[8];a[o+11]=m[11];a[o+12]=c[0];a[o+13]=c[1];a[o+14]=c[2];a[o+15]=e}
 up(){for(let i=0;i<PR.length;i++)if(this.n[i]){gl.bindBuffer(gl.ARRAY_BUFFER,this.vao[i].ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.a[i],0,this.n[i]*16)}}
 draw(){for(let i=0;i<PR.length;i++)if(this.n[i]){gl.bindVertexArray(this.vao[i].v);gl.drawArraysInstanced(gl.TRIANGLES,0,PR[i].n,this.n[i])}}}
-const S=new Batch(3200),D=new Batch(2600),G=new Batch(400),W=new Batch(120);
+/* static scenery, split into map chunks so only what is near or in view gets drawn */
+const SC=6,SCW=30;
+class SBatch extends Batch{up(){for(const l of this.ch||[])for(const c of l)gl.deleteVertexArray(c.v);this.ch=this.a.map((a,i)=>{const n=this.n[i],id=new Uint8Array(n),cnt=new Array(SC*SC+1).fill(0);for(let k=0;k<n;k++){const o=k*16,x=a[o+3],z=a[o+11],q=V.max(hyp(a[o],a[o+4],a[o+8]),hyp(a[o+2],a[o+6],a[o+10])),u=V.floor(x/SCW+SC/2),w=V.floor(z/SCW+SC/2);cnt[id[k]=q>30||u<0||w<0||u>=SC||w>=SC?0:1+w*SC+u]++}
+const st=[];let s=0;for(const c of cnt){st.push(s);s+=c}const at=[...st],b=new Float32Array(n*16);for(let k=0;k<n;k++)b.set(a.subarray(k*16,k*16+16),at[id[k]]++*16);const ib=this.vao[i].ib;gl.bindBuffer(gl.ARRAY_BUFFER,ib);if(n)gl.bufferSubData(gl.ARRAY_BUFFER,0,b);
+const L=[];cnt.forEach((c,q)=>{if(!c)return;const v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,PR[i].b);for(let k=0;k<2;k++){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,24,k*12)}gl.bindBuffer(gl.ARRAY_BUFFER,ib);for(let k=0;k<4;k++){gl.enableVertexAttribArray(2+k);gl.vertexAttribPointer(2+k,4,gl.FLOAT,false,64,st[q]*64+k*16);gl.vertexAttribDivisor(2+k,1)}L.push({v,q,c})});gl.bindVertexArray(null);return L})}
+draw(shadow){const fx=-V.sin(cam.yaw),fz=-V.cos(cam.yaw),th=V.tan(cam.fov/2)*DW/DH*(1.25+V.abs(cam.lx)),m=this.m||(this.m=[]);m[0]=1;for(let q=0;q<SC*SC;q++){const dx=(q%SC-SC/2+.5)*SCW-cam.x,dz=((q/SC|0)-SC/2+.5)*SCW-cam.z,f=dx*fx+dz*fz,s=V.abs(dx*fz-dz*fx);m[q+1]=shadow?hyp(dx-fx*20,dz-fz*20)<88:V.abs(cam.pitch)>.75?hyp(dx,dz)<75||f>-20:f>-30&&s<V.max(0,f)*th+42}
+for(let i=0;i<this.ch.length;i++)for(const c of this.ch[i])if(m[c.q]){gl.bindVertexArray(c.v);gl.drawArraysInstanced(gl.TRIANGLES,0,PR[i].n,c.c)}}}
+const S=new SBatch(6500),D=new Batch(2600),G=new Batch(400),W=new Batch(120);
 
 /* 3x4 matrices from a ring pool: [cx,cy,cz,t], rotation order Y*X*Z */
 const pool=Array.from({length:8192},()=>new Float32Array(12));let pi=0;
@@ -139,7 +146,7 @@ for(let i=0;i<3;i++){VP[i*4]=R[0][i]*f/as;VP[i*4+1]=R[1][i]*f;VP[i*4+2]=R[2][i]*
 let staticDirty=true;const LP=new Float32Array(32),LC=new Float32Array(24);
 function render(time){resize();viewProj();const m=cam.m;
 if(staticDirty){S.up();staticDirty=false}D.up();G.up();W.up();
-setShadow(HQ?2048:1024);sunMat();gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SMS,SMS);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pShadow.p);gl.uniformMatrix4fv(pShadow.u.uSM,false,SM);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);S.draw();D.draw();gl.disable(gl.POLYGON_OFFSET_FILL);
+setShadow(HQ?2048:1024);sunMat();gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SMS,SMS);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.disable(gl.BLEND);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pShadow.p);gl.uniformMatrix4fv(pShadow.u.uSM,false,SM);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);S.draw(1);D.draw();gl.disable(gl.POLYGON_OFFSET_FILL);
 gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,DW,DH);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
 const u=pMain.u;gl.useProgram(pMain.p);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniformMatrix4fv(u.uSM,false,SM);gl.uniform3fv(u.uSun,SUN);setEnv(u);gl.uniform1f(u.uTime,time);gl.uniform1f(u.uFog,ENV.fog);gl.uniform1f(u.uRip,ENV.rip);gl.uniform4f(u.uTorch,-m[6],-m[7],-m[8],ENV.torch);gl.uniform3f(u.uEye,cam.x,cam.y,cam.z);gl.uniform1f(u.uGlow,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,smT);gl.uniform1i(u.uShadow,0);
 LP.fill(0);LC.fill(0);let li=0;const pl_=(x,y,z,r,c,k)=>{if(li<8){LP[li*4]=x;LP[li*4+1]=y;LP[li*4+2]=z;LP[li*4+3]=r;for(let i=0;i<3;i++)LC[li*3+i]=c[i]*k;li++}};

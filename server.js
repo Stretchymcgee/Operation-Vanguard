@@ -14,7 +14,7 @@ const gz=f.gz&&/gzip/.test(q.headers['accept-encoding']||'');if(gz)h['Content-En
 /* ---- rooms ---- */
 const rooms=new Map(),MAX=4,MAXMSG=64*1024;
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c;do c=Array.from({length:4},()=>A[crypto.randomInt(A.length)]).join('');while(rooms.has(c));return c};
-const me=m=>{m=m&&typeof m==='object'?m:{};const o={n:String(m.n||'Soldier').slice(0,16)};for(const k of['h','a','c1','c2','s','l'])o[k]=m[k]|0;return o};
+const me=m=>{m=m&&typeof m==='object'?m:{};const o={n:String(m.n||'Soldier').slice(0,16)};for(const k of['h','a','c1','c2','s','l'])o[k]=m[k]|0;o.v=[0,1,2].map(i=>{const q=Array.isArray(m.v)&&Array.isArray(m.v[i])?m.v[i]:[0,2,0];return[q[0]|0,q[1]|0,q[2]|0]});return o};
 const tell=(c,t,d)=>send(c,JSON.stringify([0,t,d]));
 function join(c,r,m){if(r.p.size>=MAX)return tell(c,'err','That squad is full.');c.me=me(m);c.id=r.next++;c.room=r;tell(c,'room',{code:r.code,id:c.id,host:r.host||c.id,peers:[...r.p.values()].map(p=>({id:p.id,me:p.me}))});if(!r.host)r.host=c.id;for(const p of r.p.values())tell(p,'peer',{id:c.id,me:c.me});r.p.set(c.id,c)}
 function leave(c){const r=c.room;if(!r)return;c.room=null;r.p.delete(c.id);if(!r.p.size){rooms.delete(r.code);return}for(const p of r.p.values())tell(p,'left',{id:c.id});if(r.host===c.id){r.host=r.p.keys().next().value;for(const p of r.p.values())tell(p,'host',r.host)}}
