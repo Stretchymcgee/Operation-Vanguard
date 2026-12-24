@@ -1,0 +1,1 @@
+{"name":"operation-vanguard","version":"1.0.0","private":true,"description":"Wave-survival shooter with 4-player co-op","scripts":{"start":"node server.js","build":"python3 build.py"},"engines":{"node":">=18"}}
