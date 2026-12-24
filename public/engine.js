@@ -48,6 +48,7 @@ else if(pt==19){a*=.7+.6*step(.0,sin(pq.x*1.1+sin(pq.y*.9)*2.2));}}
 else if(m==3){float r=fbm(uv*.35)+.35*vn(uv*2.5);a*=.62+r*.75;float st=smoothstep(.45,.55,vn(vec2(uv.x*.12,vW.y*1.3)));a*=mix(1.,.82,st*step(an.y,.6));a=mix(a,e_dust*1.3,smoothstep(.55,.9,n.y)*.5);spec=.02;}
 else if(m==2){vec2 g=abs(fract(uv*.5+.001)-.5);float ln=smoothstep(.485,.497,max(g.x,g.y));vec2 c=floor(uv*.5+.001);a*=.86+.22*h21(c)+.22*(fbm(uv*1.7)-.45);a*=1.-.55*ln;float dust=an.y>.6?smoothstep(.42,.7,fbm(uv*.45)):smoothstep(.9,0.,vW.y)*.6;a=mix(a,e_dust,dust*.65);spec=.2;}
 else if(m==1){float r=fbm(uv*.22);float rip=sin(uv.x*3.+uv.y*1.3+fbm(uv*.5)*9.)*.5+.5;a*=.7+r*.6+rip*.1*uRip;a*=.88+.24*vn(uv*14.);a=mix(a,e_dust,smoothstep(.45,.72,fbm(uv*.09+4.))*.6);spec=.02;}
+else if(m==4){float k=fbm(uv*.018+uTime*.006)+.45*vn(uv*.07-uTime*.01);a=mix(e_hz*.75,a,smoothstep(.4,.95,k));glow=a*mix(e_hz,vec3(1.),.4)*.28;spec=0.;}
 else if(m==5){float k=fbm(uv*.5+vec2(uTime*.06,uTime*.03)),q=fbm(uv*1.3-uTime*.05);float hot=smoothstep(.32,.62,k*.6+q*.5);glow=mix(vec3(.5,.05,.01),vec3(2.6,1.,.18),hot);a=vec3(.05);}
 else if(m==6){float w=vn(uv*1.4+uTime*.5)+vn(uv*2.3-uTime*.4);n=normalize(n+vec3(w-1.,0.,vn(uv*1.9+uTime*.3)-.5)*.16);a*=.5;glow=haze(reflect(-v,n))*(.25+.5*pow(1.-max(dot(n,v),0.),3.));spec=2.;}
 else if(m==7){rim=1.6;spec=1.4;glow=a*(.18+.35*pow(1.-abs(dot(n,v)),2.));a*=.7+.5*vn(uv*1.5);}
@@ -67,7 +68,7 @@ c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.
 const pShadow=prog(VS_IN+`uniform mat4 uSM;void main(){vec3 w=i0.xyz*aP.x+i1.xyz*aP.y+i2.xyz*aP.z+vec3(i0.w,i1.w,i2.w);gl_Position=uSM*vec4(w,1.);}`,'void main(){}');
 const pSky=prog(`out vec2 q;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);q=p;gl_Position=vec4(p,1.,1.);}`,
 GLSL_SKY+`in vec2 q;out vec4 o;uniform vec3 uR,uU,uF;uniform vec2 uT;uniform vec2 uLs;
-void main(){vec3 d=normalize(uF+uR*(q.x-uLs.x)*uT.x+uU*(q.y-uLs.y)*uT.y);float y=d.y;
+void main(){vec3 d=normalize(uF+uR*(q.x-uLs.x)*uT.x+uU*(q.y-uLs.y)*uT.y);float y=e_sky.z>3.5?abs(d.y):d.y;
 vec3 hz=haze(d);vec3 c=mix(hz,e_mid,smoothstep(0.,.28,y));c=mix(c,e_zen,smoothstep(.2,.85,y));
 float s=max(dot(d,uSun),0.);c+=e_hs*pow(s,14.)*.35+e_sunC*.7*pow(s,900.)*4.;
 vec2 sp=d.xz/(abs(y)+.2);float st=step(.9965,h21(floor(d.xy*vec2(170.,170.)+d.z*90.)));c+=st*smoothstep(.05,.5,y)*e_sky.x*1.3;
@@ -82,7 +83,7 @@ float az=atan(d.z,d.x);for(int i=0;i<3;i++){float k=float(i);vec2 a2=vec2(cos(az
 if(e_sky.z<.5){float m=smoothstep(.42,.6,vn(a2*1.1));hgt=.015+(.15-.035*k)*m*(.8+.3*vn(a2*3.))+.012*vn(a2*9.);}
 else if(e_sky.z<1.5)hgt=(.22-.05*k)*pow(vn(a2*1.3),1.4)+.05*vn(a2*4.)+.02*vn(a2*11.);
 else if(e_sky.z<2.5){float b=floor(az*(16.+k*9.));hgt=.02+(.24-.05*k)*pow(h21(vec2(b,k)),2.);}
-else hgt=.03+.05*vn(a2*1.2);
+else if(e_sky.z<3.5)hgt=.03+.05*vn(a2*1.2);else hgt=-1.;
 if(y<hgt){c=mix(hz,e_mtn,.3+.24*k-.1*smoothstep(hgt,0.,y));if(e_sky.z>1.5&&e_sky.z<2.5){vec2 w=vec2(az*150.,y*220.);c+=step(.72,h21(floor(w)))*step(.3,fract(w.x))*step(.35,fract(w.y))*vec3(.5,.35,.2)*(.15+e_sky.x*.7);}}}
 if(y<-.005)c=hz*.8;
 c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);o=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),1.);}`);
@@ -136,7 +137,7 @@ const lights=[],lamps=[];function flash(x,y,z,r,c,t){lights.push({x,y,z,r,c,t,l:
 let smT,smF,SMS=0;
 function setShadow(n){if(SMS===n)return;SMS=n;if(smT)gl.deleteTexture(smT);smT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,smT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
 smF=smF||gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,smT,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
-const SM=new Float32Array(16);function sunMat(){const f=SUN.map(v=>-v),r=(()=>{const v=[-f[2],0,f[0]],l=hyp(...v)||1;return v.map(a=>a/l)})(),u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],H=HQ?46:36,s=1/H,z=1/130,tx=2*H/SMS,cx=cam.x-V.sin(cam.yaw)*H*.45,cz=cam.z-V.cos(cam.yaw)*H*.45,sn=v=>V.round(v/tx)*tx;SM.set([r[0]*s,u[0]*s,f[0]*z,0,r[1]*s,u[1]*s,f[1]*z,0,r[2]*s,u[2]*s,f[2]*z,0,-sn(r[0]*cx+r[2]*cz)*s,-sn(u[0]*cx+u[2]*cz)*s,-(f[0]*cx+f[2]*cz)*z,1])}
+const SM=new Float32Array(16);function sunMat(){const cy=VOIDM?CH:0;const f=SUN.map(v=>-v),r=(()=>{const v=[-f[2],0,f[0]],l=hyp(...v)||1;return v.map(a=>a/l)})(),u=[r[1]*f[2]-r[2]*f[1],r[2]*f[0]-r[0]*f[2],r[0]*f[1]-r[1]*f[0]],H=HQ?46:36,s=1/H,z=1/130,tx=2*H/SMS,cx=cam.x-V.sin(cam.yaw)*H*.45,cz=cam.z-V.cos(cam.yaw)*H*.45,sn=v=>V.round(v/tx)*tx;SM.set([r[0]*s,u[0]*s,f[0]*z,0,r[1]*s,u[1]*s,f[1]*z,0,r[2]*s,u[2]*s,f[2]*z,0,-sn(r[0]*cx+r[1]*cy+r[2]*cz)*s,-sn(u[0]*cx+u[1]*cy+u[2]*cz)*s,-(f[0]*cx+f[1]*cy+f[2]*cz)*z,1])}
 const cam={x:0,y:5,z:20,yaw:0,pitch:0,roll:0,fov:1.1,lx:0,ly:0,m:new Float32Array(12)};
 const VP=new Float32Array(16);
 let HQ=true,DW=0,DH=0,scale=1;

@@ -12,16 +12,16 @@ if(q.headers['if-none-match']===f.tag&&!dl){s.writeHead(304,h);s.end();return}
 const gz=f.gz&&/gzip/.test(q.headers['accept-encoding']||'');if(gz)h['Content-Encoding']='gzip';const b=gz?f.gz:f.raw;h['Content-Length']=b.length;s.writeHead(200,h);s.end(q.method==='HEAD'?undefined:b)});
 
 /* ---- rooms ---- */
-const rooms=new Map(),MAX=4,MAXMSG=64*1024;
+const rooms=new Map(),MAX=12,MAXMSG=64*1024;
 const newCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c;do c=Array.from({length:4},()=>A[crypto.randomInt(A.length)]).join('');while(rooms.has(c));return c};
 const me=m=>{m=m&&typeof m==='object'?m:{};const o={n:String(m.n||'Soldier').slice(0,16)};for(const k of['h','a','c1','c2','s','l'])o[k]=m[k]|0;o.v=[0,1,2].map(i=>{const q=Array.isArray(m.v)&&Array.isArray(m.v[i])?m.v[i]:[0,2,0];return[q[0]|0,q[1]|0,q[2]|0]});return o};
 const tell=(c,t,d)=>send(c,JSON.stringify([0,t,d]));
-function join(c,r,m){if(r.p.size>=MAX)return tell(c,'err','That squad is full.');c.me=me(m);c.id=r.next++;c.room=r;tell(c,'room',{code:r.code,id:c.id,host:r.host||c.id,peers:[...r.p.values()].map(p=>({id:p.id,me:p.me}))});if(!r.host)r.host=c.id;for(const p of r.p.values())tell(p,'peer',{id:c.id,me:c.me});r.p.set(c.id,c)}
+function join(c,r,m){if(r.p.size>=r.max)return tell(c,'err','That squad is full.');c.me=me(m);c.id=r.next++;c.room=r;tell(c,'room',{code:r.code,id:c.id,host:r.host||c.id,peers:[...r.p.values()].map(p=>({id:p.id,me:p.me}))});if(!r.host)r.host=c.id;for(const p of r.p.values())tell(p,'peer',{id:c.id,me:c.me});r.p.set(c.id,c)}
 function leave(c){const r=c.room;if(!r)return;c.room=null;r.p.delete(c.id);if(!r.p.size){rooms.delete(r.code);return}for(const p of r.p.values())tell(p,'left',{id:c.id});if(r.host===c.id){r.host=r.p.keys().next().value;for(const p of r.p.values())tell(p,'host',r.host)}}
 function onText(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!Array.isArray(m)||typeof m[1]!=='string')return;const[to,t,d]=m;
-if(!c.room){const mk=()=>{if(rooms.size>=200)return tell(c,'err','The server is full right now.');const r={code:newCode(),p:new Map,host:0,next:1};rooms.set(r.code,r);join(c,r,d.me)};if(!d||typeof d!=='object')return;
-if(t==='create')mk();else if(t==='join'){const r=rooms.get(String(d.code||'').toUpperCase());r?join(c,r,d.me):tell(c,'err','No squad with that code. Check it and try again.')}else if(t==='quick'){let r;for(const x of rooms.values())if(x.open&&x.p.size<MAX){r=x;break}if(r)join(c,r,d.me);else{mk();if(c.room)c.room.open=true}}return}
-if(['room','peer','left','host','err'].includes(t))return;if((t==='start'||t==='init')&&c.id!==c.room.host)return;if(t==='me')c.me=me(d);
+if(!c.room){const mk=()=>{if(rooms.size>=200)return tell(c,'err','The server is full right now.');const r={code:newCode(),p:new Map,host:0,next:1,max:4};rooms.set(r.code,r);join(c,r,d.me)};if(!d||typeof d!=='object')return;
+if(t==='create')mk();else if(t==='join'){const r=rooms.get(String(d.code||'').toUpperCase());r?join(c,r,d.me):tell(c,'err','No squad with that code. Check it and try again.')}else if(t==='quick'){let r;for(const x of rooms.values())if(x.open&&x.p.size<x.max){r=x;break}if(r)join(c,r,d.me);else{mk();if(c.room)c.room.open=true}}return}
+if(['room','peer','left','host','err'].includes(t))return;if((t==='start'||t==='init')&&c.id!==c.room.host)return;if(t==='max'){if(c.id===c.room.host)c.room.max=d===12?MAX:4;return}if(t==='me')c.me=me(d);
 const out=JSON.stringify([c.id,t,d]);for(const p of c.room.p.values())if(p!==c&&(!to||p.id===to))send(p,out)}
 
 /* ---- WebSocket framing ---- */

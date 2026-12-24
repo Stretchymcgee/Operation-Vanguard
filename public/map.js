@@ -44,7 +44,13 @@ const cl=TH.space?0:TH.w==='rain'?1.5:1;ENV.sky=[A.st,cl,TH.mt,TH.n==='Neon Spir
 const GH=new Float32Array(GN*GN),FF0=new Int16Array(GN*GN),Q=new Int16Array(GN*GN);
 /* the menu keeps the ground in front of its camera clear */
 let menuClear=false;
-function buildMap(ti,tod,sd,menu=false){menuClear=menu;for(let tryN=0;tryN<8;tryN++){makeMap(ti,tod,sd+tryN*7919);flow([{x:0,z:3,y:2}]);if(PADS.every(p=>FF0[cell(p[0],p[1])]>0))break}staticDirty=true}
+/* VOIDM: islands over a drop. BY: height the match is played at */
+let VOIDM=false,BY=0;
+function buildMap(ti,tod,sd,menu=false,castle=false){menuClear=menu;if(castle){makeCastle(ti,tod,sd);staticDirty=true;return}VOIDM=false;BY=0;for(let tryN=0;tryN<8;tryN++){makeMap(ti,tod,sd+tryN*7919);flow([{x:0,z:3,y:2}]);if(PADS.every(p=>FF0[cell(p[0],p[1])]>0))break}staticDirty=true}
+/* lookup tables for collision and pathfinding */
+function indexMap(){buckets=Array.from({length:BN*BN},()=>[]);for(const b of boxes){const f=v=>clamp(V.floor((v+HALF)/BC),0,BN-1);for(let j=f(b.z0-2.3);j<=f(b.z1+2.3);j++)for(let i=f(b.x0-2.3);i<=f(b.x1+2.3);i++)buckets[j*BN+i].push(b)}
+GH.fill(0);for(const b of boxes){if(b.roof)continue;for(let j=V.max(0,V.floor(b.z0+HALF-.9));j<=V.min(GN-1,b.z1+HALF+.9);j++)for(let i=V.max(0,V.floor(b.x0+HALF-.9));i<=V.min(GN-1,b.x1+HALF+.9);i++){const x=i-HALF+.5,q=j-HALF+.5;if(x+.4>b.x0&&x-.4<b.x1&&q+.4>b.z0&&q-.4<b.z1&&b.y1>GH[j*GN+i])GH[j*GN+i]=b.y1}}
+for(const h of hazards)for(let j=V.ceil(h.z0+HALF);j<h.z1+HALF;j++)for(let i=V.ceil(h.x0+HALF);i<h.x1+HALF;i++)GH[j*GN+i]=900;}
 function makeMap(ti,tod,sd){TI=ti;TH=THEMES[ti];TOD=tod;MAPSEED=sd;seed(sd);S.clear();boxes=[];hazards=[];lamps.length=0;PADS=[];RACKS=[];MEDS=[];POW=[];SPOTS=[];
 COL={ground:C(TH.ground),rock:C(TH.rock),wall:C(TH.wall),steel:C(TH.steel),trim:C(TH.trim),pan:C(TH.pan)};[IND,CRIM,GOLD]=TH.vesk.map(C);IND2=mixc(IND,WHITE,.25);VENT=TH.vent;BOLT=VENT.map(v=>v*1.1);atmosphere();
 S.put(BOX,T(null,0,-.5,0,0,0,0,700,1,700),COL.ground,-1);if(TH.n==='Harbor Nine')S.put(BOX,T(null,0,-.49,0,0,0,0,170,1.02,170),COL.ground,-2),S.put(BOX,T(null,0,-.485,-171,0,0,0,700,1,170),C('#2a5a6a'),-6),S.put(BOX,T(null,171,-.485,0,0,0,0,170,1,700),C('#2a5a6a'),-6);
@@ -64,26 +70,23 @@ list.forEach((p,i)=>{if(menuClear&&p[0]===0&&p[1]===24)return;const k=zone(p[0],
 const nat=['rock','pine','tree','shard'].includes(TH.prop)&&TH.lm!=='lander';for(const s of[1,-1]){Box(0,s*(HALF+1),2*HALF+4,2,nat?4:6,0,c,-2);Box(s*(HALF+1),0,2,2*HALF,nat?4:6,0,c,-2);for(let i=-7;i<8;i++)for(const a of[0,1]){const x=a?i*11:s*(HALF+.6),q=a?s*(HALF+.6):i*11;if(nat)deco(ROCK,x+Rr(-1,1),1.5,q+Rr(-1,1),Rr(5,9),Rr(7,12),Rr(5,9),COL.rock,-3,0,R()*6);else{deco(TAP,x,3.8,q,2,7.6,2,COL.steel,-2);deco(BOX,x-(a?0:s*1.1),6,q-(a?s*1.1:0),a?.8:.12,.2,a?.12:.8,LAMP,1.5)}}}
 for(let i=0;i<70;i++){const a=i/70*2*PI+R()*.1,d=122+R()*70,x=V.cos(a)*d,q=V.sin(a)*d;if(V.abs(x)<92&&V.abs(q)<92)continue;const h=Rr(6,20);if(TH.mt===2){const g=Rr(10,20),H=Rr(18,60);deco(BOX,x,H/2,q,g,H,g,COL.wall,-9)}else if(TH.n!=='Harbor Nine'||(q>0&&x<0))deco(ROCK,x,h*.2,q,h,h*Rr(.7,1.7),h,COL.rock,-3,R(),R()*6,R())}
 for(let i=0;i<260;i++){const x=Rr(-82,82),q=Rr(-82,82),k=Rr(.12,.45);if(V.abs(x)<14&&V.abs(q)<13)continue;if(TH.prop==='tree'||TH.lm==='farm')deco(CONE,x,k*.7,q,k*1.6,k*2.4,k*1.6,mul(COL.ground,Rr(.8,1.3)),-8,Rr(-.2,.2),R()*6);else deco(ROCK,x,.03,q,k,k*.7,k,COL.rock,-3,R()*3,R()*6)}
-/* lookup tables */
-buckets=Array.from({length:BN*BN},()=>[]);for(const b of boxes){const f=v=>clamp(V.floor((v+HALF)/BC),0,BN-1);for(let j=f(b.z0-2.3);j<=f(b.z1+2.3);j++)for(let i=f(b.x0-2.3);i<=f(b.x1+2.3);i++)buckets[j*BN+i].push(b)}
-GH.fill(0);for(const b of boxes){if(b.roof)continue;for(let j=V.max(0,V.floor(b.z0+HALF-.9));j<=V.min(GN-1,b.z1+HALF+.9);j++)for(let i=V.max(0,V.floor(b.x0+HALF-.9));i<=V.min(GN-1,b.x1+HALF+.9);i++){const x=i-HALF+.5,q=j-HALF+.5;if(x+.4>b.x0&&x-.4<b.x1&&q+.4>b.z0&&q-.4<b.z1&&b.y1>GH[j*GN+i])GH[j*GN+i]=b.y1}}
-for(const h of hazards)for(let j=V.ceil(h.z0+HALF);j<h.z1+HALF;j++)for(let i=V.ceil(h.x0+HALF);i<h.x1+HALF;i++)GH[j*GN+i]=20;
+indexMap();
 const free=()=>{for(let n=0;n<200;n++){const p=Rp(list),x=p[0]+Ri(20)-9.5,q=p[1]+Ri(20)-9.5;let ok=1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(GH[cell(x+a,q+b)]>0)ok=0;if(ok&&[...RACKS,...MEDS,...POW].every(r=>hyp(r.x-x,r.z-q)>9))return{x,z:q,y:0,on:1}}return{x:20,z:0,y:0,on:1}};
 const rk=['sg','mk','hv','en','la','smg','si','ar','la','mk','sg','hv'];for(const k of rk)RACKS.push({...free(),w:k+(1+Ri(6))});for(let i=0;i<11;i++)MEDS.push(free());const pt=['jet','speed','armor','ammo','portal','armor'];for(let i=0;i<18;i++)POW.push({...free(),ty:pt[i%6]});for(let i=0;i<14;i++)SPOTS.push(free());RACKS.push({x:3.6,z:0,y:2,on:1,w:'ar3'})}
 
 /* ===== World queries ===== */
 const bk=(x,z)=>buckets[clamp(V.floor((z+HALF)/BC),0,BN-1)*BN+clamp(V.floor((x+HALF)/BC),0,BN-1)];
-function ray(ox,oy,oz,dx,dy,dz,max){if(!(ox*0+oz*0+dx*0+dy*0+dz*0===0))return{t:max,hit:false,n:[0,1,0]};let best=max,ax=-1;const ix=1/(dx||1e-9),iy=1/(dy||1e-9),iz=1/(dz||1e-9);if(dy<0){const t=-oy*iy;if(t<best&&t>0){best=t;ax=1}}
+function ray(ox,oy,oz,dx,dy,dz,max){if(!(ox*0+oz*0+dx*0+dy*0+dz*0===0))return{t:max,hit:false,n:[0,1,0]};let best=max,ax=-1;const ix=1/(dx||1e-9),iy=1/(dy||1e-9),iz=1/(dz||1e-9);if(dy<0&&!VOIDM){const t=-oy*iy;if(t<best&&t>0){best=t;ax=1}}
 let i=clamp(V.floor((ox+HALF)/BC),0,BN-1),j=clamp(V.floor((oz+HALF)/BC),0,BN-1);const si=dx>0?1:-1,sj=dz>0?1:-1;let tx=((i+(dx>0))*BC-HALF-ox)*ix,tz=((j+(dz>0))*BC-HALF-oz)*iz;const ex=V.abs(BC*ix),ez=V.abs(BC*iz);
 for(let n=0;n<62;n++){for(const b of buckets[j*BN+i]){let a=(b.x0-ox)*ix,c=(b.x1-ox)*ix,t0=V.min(a,c),t1=V.max(a,c),x=0;a=(b.y0-oy)*iy;c=(b.y1-oy)*iy;let u=V.min(a,c);if(u>t0){t0=u;x=1}t1=V.min(t1,V.max(a,c));a=(b.z0-oz)*iz;c=(b.z1-oz)*iz;u=V.min(a,c);if(u>t0){t0=u;x=2}t1=V.min(t1,V.max(a,c));if(t1>=t0&&t0>0&&t0<best){best=t0;ax=x}}
 if(tx<tz){if(best<tx)break;i+=si;tx+=ex}else{if(best<tz)break;j+=sj;tz+=ez}if(i<0||j<0||i>=BN||j>=BN)break}
 return{t:best,hit:best<max,n:ax===0?[-V.sign(dx),0,0]:ax===2?[0,0,-V.sign(dz)]:[0,-V.sign(dy)||1,0]}}
 const los=(a,b,ya=1.5,yb=1.4)=>{const dx=b.x-a.x,dy=b.y+yb-a.y-ya,dz=b.z-a.z,l=hyp(dx,dy,dz)||.01;return!ray(a.x,a.y+ya,a.z,dx/l,dy/l,dz/l,l).hit};
-function floorAt(x,z,y,r=.28,st=.56){let h=0;for(const b of bk(x,z))if(b.y1<=y+st&&b.y1>h&&x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)h=b.y1;return h}
+function floorAt(x,z,y,r=.28,st=.56){let h=VOIDM?-99:0;for(const b of bk(x,z))if(b.y1<=y+st&&b.y1>h&&x+r>b.x0&&x-r<b.x1&&z+r>b.z0&&z-r<b.z1)h=b.y1;return h}
 function ceilAt(x,z,y,h){for(const b of bk(x,z))if(b.roof&&b.y0>=y+h*.6&&b.y0<y+h&&x>b.x0&&x<b.x1&&z>b.z0&&z<b.z1)return b.y0;return 0}
 function collide(o,r,ht,st=.56){let hit=0;for(let k=0;k<2;k++)for(const b of bk(o.x,o.z)){if(b.roof||b.y1<=o.y+st||b.y0>=o.y+ht)continue;const px=clamp(o.x,b.x0,b.x1),pz=clamp(o.z,b.z0,b.z1);let dx=o.x-px,dz=o.z-pz,d=dx*dx+dz*dz;if(d>=r*r)continue;hit=1;if(d>1e-8){d=V.sqrt(d);o.x=px+dx/d*r;o.z=pz+dz/d*r}else{const e=[o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z],i=e.indexOf(V.min(...e));if(i===0)o.x=b.x0-r;else if(i===1)o.x=b.x1+r;else if(i===2)o.z=b.z0-r;else o.z=b.z1+r}}
 const L=HALF-.1-r;if(V.abs(o.x)>L||V.abs(o.z)>L)hit=1;o.x=clamp(o.x,-L,L);o.z=clamp(o.z,-L,L);return hit}
 const cell=(x,z)=>clamp(V.floor(z+HALF),0,GN-1)*GN+clamp(V.floor(x+HALF),0,GN-1),DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
-function flow(ts,FF=FF0){FF.fill(-1);let a=0,b=0;for(const t of ts){const s=cell(t.x,t.z);if(FF[s]<0){FF[s]=0;Q[b++]=s}}while(a<b){const c=Q[a++],i=c%GN,j=c/GN|0;for(const[p,q]of DIRS){const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]>=0||GH[n]>19)continue;const up=GH[c]-GH[n];if(up>1.45||up<-4.5)continue;FF[n]=FF[c]+1;Q[b++]=n}}}
+function flow(ts,FF=FF0){FF.fill(-1);let a=0,b=0;for(const t of ts){const s=cell(t.x,t.z);if(FF[s]<0){FF[s]=0;Q[b++]=s}}while(a<b){const c=Q[a++],i=c%GN,j=c/GN|0;for(const[p,q]of DIRS){const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]>=0||GH[n]>500)continue;const up=GH[c]-GH[n];if(up>1.45||up<-4.5)continue;FF[n]=FF[c]+1;Q[b++]=n}}}
 function follow(e,FF=FF0){const c=cell(e.x,e.z),i=c%GN,j=c/GN|0;let best=FF[c]<0?9999:FF[c],bx=0,bz=0,bh=0,f=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){if(!p&&!q)continue;const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]<0||GH[n]-GH[c]>1.45)continue;if(p&&q){const a=GH[j*GN+u],b=GH[v*GN+i];if(V.abs(a-GH[c])>.1||V.abs(b-GH[c])>.1||V.abs(GH[n]-GH[c])>.1)continue}const w=FF[n]-(p&&q?.4:0);if(w<best){best=w;bx=u-HALF+.5;bz=v-HALF+.5;bh=GH[n];f=1}}
 if(!f)return null;const dx=bx-e.x,dz=bz-e.z,l=hyp(dx,dz)||1;return{x:dx/l,z:dz/l,h:bh}}
