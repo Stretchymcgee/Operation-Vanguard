@@ -1,6 +1,6 @@
 'use strict';
 /* Vanguard Radio: the game's songs, plus any picked from this device (those are never uploaded) */
-const TRACKS=[['kitten-commander','Kitten Commander'],['sir-beans','Sir Beans'],['feast-of-the-hungry-god','Feast of the Hungry God'],['claws-of-the-war-kitten','Claws of the War Kitten']].map(([id,n])=>({id,n}));
+const TRACKS=[['kitten-commander','Kitten Commander'],['sir-beans','Sir Beans'],['feast-of-the-hungry-god','Feast of the Hungry God'],['claws-of-the-war-kitten','Claws of the War Kitten'],['pancakes-at-the-end-of-the-world','Pancakes at the End of the World'],['shoulder-to-shoulder','Shoulder to Shoulder'],['burn-the-hive','Burn the Hive'],['call-my-name','Call My Name'],['kitten-in-the-cockpit','Kitten in the Cockpit'],['ramen-rain','Ramen Rain'],['victory-barbecue','Victory Barbecue']].map(([id,n])=>({id,n}));
 const RD={on:'',song:null,bag:[],src:null,buf:new Map(),busy:0,seq:0,lt:0,mine:[]};
 const radioList=()=>TRACKS.concat(RD.mine);
 function ticker(text){const e=$('lyric');if(!e)return;e.textContent=text;e.hidden=false;clearTimeout(RD.lt);RD.lt=setTimeout(()=>e.hidden=true,3500)}
