@@ -1,9 +1,9 @@
 // Operation Vanguard server: serves the game and relays co-op messages. No packages needed.
 const http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto'),zlib=require('zlib');
 const DIR=path.join(__dirname,'public'),PORT=process.env.PORT||3000;
-const TYPES={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',webmanifest:'application/manifest+json'};
+const TYPES={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',png:'image/png',mp3:'audio/mpeg',webmanifest:'application/manifest+json'};
 const files=new Map();
-for(const f of fs.readdirSync(DIR)){const ext=f.split('.').pop();if(!TYPES[ext]||f==='index.src.html')continue;const raw=fs.readFileSync(path.join(DIR,f));files.set('/'+f,{raw,gz:ext==='png'?null:zlib.gzipSync(raw),type:TYPES[ext],tag:'"'+crypto.createHash('sha1').update(raw).digest('hex').slice(0,16)+'"'})}
+for(const f of fs.readdirSync(DIR)){const ext=f.split('.').pop();if(!TYPES[ext]||f==='index.src.html')continue;const raw=fs.readFileSync(path.join(DIR,f));files.set('/'+f,{raw,gz:ext==='png'||ext==='mp3'?null:zlib.gzipSync(raw),type:TYPES[ext],tag:'"'+crypto.createHash('sha1').update(raw).digest('hex').slice(0,16)+'"'})}
 files.set('/',files.get('/index.html'));
 const server=http.createServer((q,s)=>{let p=q.url.split('?')[0];if(p==='/health'){s.end('ok');return}
 const dl=p==='/download';/* a saved web page cannot run on an iPhone, so show the install steps instead */if(dl&&/iPhone|iPad|iPod/.test(q.headers['user-agent']||'')){s.writeHead(302,{Location:'/?install'});s.end();return}if(dl)p='/operation-vanguard.html';const f=files.get(p);if(!f||(q.method!=='GET'&&q.method!=='HEAD')){s.writeHead(404);s.end('Not found');return}

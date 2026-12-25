@@ -12,4 +12,4 @@ Co-op for 1 to 4. Start aboard the Vigilant Dawn, pick weapons, call-ins, a plan
 
 ## Sound and radio
 
-All effects are synthesised in public/audio.js. The radio (public/radio.js) plays original songs: choose a station under Settings.
+All effects are synthesised in public/audio.js. The radio (public/radio.js) plays the MP3 songs in public/ (made with Suno). To add one, put the file there and list it in TRACKS. Players can also add songs from their own device, which are never uploaded.
