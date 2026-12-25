@@ -9,3 +9,7 @@ Wave survival, Team deathmatch, Free for all, Capture the flag and Castle wars, 
 ## Orbital strike
 
 Co-op for 1 to 4. Start aboard the Vigilant Dawn, pick weapons, call-ins, a planet and 3 of 15 missions, drop, and exfil within 20 minutes. Call-ins: Call in button, or keys 3 to 7. Tap the radar or press M for the map.
+
+## Sound and radio
+
+All effects are synthesised in public/audio.js. The radio (public/radio.js) plays original songs: choose a station under Settings.

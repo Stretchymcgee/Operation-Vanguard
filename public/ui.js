@@ -61,7 +61,7 @@ function toTitle(){if(mode==='play'&&g&&g.pvp&&g.t>15){overP(null);return}if(mod
 function menuMap(){buildMap(V.random()*10|0,V.random()*3|0,V.random()*1e9|0,true)}
 $('again').onclick=()=>{if(net.on)toTitle();else start()};$('home').onclick=toTitle;$('quit').onclick=()=>{paused=false;if(g&&g.wave<1){if(net.on)leaveRoom()}toTitle();if(mode==='over'&&net.on)leaveRoom()};$('resume').onclick=()=>{audio();resume()};$('pz').onclick=pause;$('use').onclick=()=>usable&&usable.f();$('exitv').onclick=()=>askSeat(0);
 $('opt').onclick=()=>{setOpen=1;$('pt').textContent='Settings';$('quit').hidden=true;$('resume').textContent='Done';show()};
-for(const[i,p]of[['sens','valueAsNumber'],['vol','valueAsNumber'],['assist','checked'],['auto','checked'],['inv','checked'],['hq','checked']]){const e=$(i);if(p==='checked')e.checked=set[i];else e.value=set[i];e.oninput=()=>{set[i]=e[p];persist();volume=set.vol;if(master)master.gain.value=volume;HQ=set.hq}}volume=set.vol;HQ=set.hq;
+for(const[i,p]of[['sens','valueAsNumber'],['vol','valueAsNumber'],['assist','checked'],['auto','checked'],['inv','checked'],['hq','checked']]){const e=$(i);if(p==='checked')e.checked=set[i];else e.value=set[i];e.oninput=()=>{set[i]=e[p];persist();volume=set.vol;if(sfxBus)sfxBus.gain.value=volume;HQ=set.hq}}volume=set.vol;HQ=set.hq;radioSet();
 /* ===== Get the app ===== iPhones only install from Safari's Share menu, so walk people through it */
 const UA=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1),INAPP=/FBAN|FBAV|Instagram|Snapchat|TikTok|musical_ly|Discord|Line\/|Twitter|GSA\//i.test(UA),APPMODE=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||!!navigator.standalone;
 const SHARE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 6.5L12 3l4 3.5M7 10H5v11h14V10h-2"/></svg>',ADDI='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',DOTS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg>';
@@ -114,7 +114,7 @@ addEventListener('resize',()=>{applyLayout();if(editOn)pick_(null)});applyLayout
 /* ===== Loop ===== */
 let last=0,slow=0,avg=16;
 function frame(t){requestAnimationFrame(frame);let dt=(t-last)/1000;last=t;if(!(dt>0))return;if(dt<.2){avg=lerp(avg,dt*1000,.05);slow+=dt;if(slow>1.5){slow=0;if(avg>24&&scale>.45)scale*=.85;else if(avg<17.5&&scale<1)scale=V.min(1,scale*1.06)}}tick(V.min(dt,.05))}
-function sim(dt){if(!paused||net.on)step(dt);netTick(dt)}
+function sim(dt){audioFrame(Math.min(dt,.05));if(!paused||net.on)step(dt);netTick(dt)}
 function tick(dt){if(mode==='play'&&paused)gamepad(dt);sim(dt);camera(dt);resize();cam.m.set(T(null,cam.x,cam.y,cam.z,cam.pitch,cam.yaw,cam.roll));drawWorld();render(time);if(mode==='play'&&g&&!paused)hud(dt)}
 /* keep hosting while the tab is in the background */
 let bgT=0;setInterval(()=>{const n=performance.now();if(document.hidden&&net.on&&mode==='play'){let d=V.min(2,(n-bgT)/1000);while(d>0){sim(V.min(d,.05));d-=.05}net.t=0;netTick(.1)}bgT=n},200);
