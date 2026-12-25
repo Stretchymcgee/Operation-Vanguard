@@ -17,3 +17,13 @@ All effects are synthesised in public/audio.js. The radio (public/radio.js) play
 ## Daily challenges
 
 Three a day (easy, medium, hard), picked from the date in public/daily.js. XP is paid on the next end screen.
+
+## Battle royale
+
+12 squads of 4 on a huge random map. Bots fill empty spots, and up to 48 people can join with a squad code. Tap the map to pick a landing spot, start with a pistol, open loot boxes, use buy stations, and take your custom loadout from the drop after 2:30. A ring of fire closes at the end of each 3 minute round.
+
+- **Vanguard Royale**: one second chance in the Pit (1 v 1). Last squad alive wins.
+- **Cash grab**: collect the most money in 15 minutes. You respawn unless your whole squad is down at once.
+- **Reload**: respawns until circle 3, then only buy-backs. Last squad alive wins.
+
+The code is in `public/br.js`.

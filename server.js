@@ -21,7 +21,7 @@ function leave(c){const r=c.room;if(!r)return;c.room=null;r.p.delete(c.id);if(!r
 function onText(c,txt){let m;try{m=JSON.parse(txt)}catch(e){return}if(!Array.isArray(m)||typeof m[1]!=='string')return;const[to,t,d]=m;
 if(!c.room){const mk=()=>{if(rooms.size>=200)return tell(c,'err','The server is full right now.');const r={code:newCode(),p:new Map,host:0,next:1,max:4};rooms.set(r.code,r);join(c,r,d.me)};if(!d||typeof d!=='object')return;
 if(t==='create')mk();else if(t==='join'){const r=rooms.get(String(d.code||'').toUpperCase());r?join(c,r,d.me):tell(c,'err','No squad with that code. Check it and try again.')}else if(t==='quick'){let r;for(const x of rooms.values())if(x.open&&x.p.size<x.max){r=x;break}if(r)join(c,r,d.me);else{mk();if(c.room)c.room.open=true}}return}
-if(['room','peer','left','host','err'].includes(t))return;if((t==='start'||t==='init')&&c.id!==c.room.host)return;if(t==='max'){if(c.id===c.room.host)c.room.max=d===12?MAX:4;return}if(t==='me')c.me=me(d);
+if(['room','peer','left','host','err'].includes(t))return;if((t==='start'||t==='init')&&c.id!==c.room.host)return;if(t==='max'){if(c.id===c.room.host)c.room.max=d===48?48:d===12?MAX:4;return}if(t==='me')c.me=me(d);
 const out=JSON.stringify([c.id,t,d]);for(const p of c.room.p.values())if(p!==c&&(!to||p.id===to))send(p,out)}
 
 /* ---- WebSocket framing ---- */
