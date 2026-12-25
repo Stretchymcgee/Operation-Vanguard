@@ -110,6 +110,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 .opt:disabled,.card:disabled{opacity:.5;cursor:default}.big{padding:8px 12px;text-align:left;font-size:20px}.opt small{display:block;font:400 13px/1.25 Saira,sans-serif}
 .mod{flex:1 1 150px;text-align:left;padding:8px 11px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:6px}.card{position:relative;text-align:left;padding:8px 10px;min-height:52px;background:#1b0f18a0;border:1px solid #fff4e640}.card b{display:block;font-size:18px}.card span{font:400 13px/1.2 Saira,sans-serif}.sw{position:absolute;right:8px;bottom:8px;width:20px;height:20px}
+#daily{display:grid;gap:6px;padding:8px 10px;background:#1b0f1880;border:1px solid #fff4e633}#daily summary{min-height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none}#daily summary::-webkit-details-marker{display:none}#daily summary span{font:400 13px Saira,sans-serif;color:var(--dim)}#daily[open]{display:grid}#daily:not([open]){display:block}.dc{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left}.dc em{font-style:normal;color:#ffd98a;text-align:right}.dc small{grid-column:1/-1;font:400 13px/1.3 Saira,sans-serif;color:var(--dim)}.dc i{grid-column:1/-1;height:4px;background:#fff4e622}.dc u{display:block;height:100%;background:#ffd98a}.dc.done b{opacity:.6}
 #tabs{gap:5px}#tabs .opt{padding:0 9px}
 @media(orientation:portrait){#pow{left:calc(12px + var(--l));transform:none;text-align:left;top:calc(172px + var(--t))}#squad{top:calc(244px + var(--t))}}
 #ebar{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(300px,56vw);background:#2a1a26ee;border:1px solid #fff4e666;padding:12px;gap:8px;z-index:3}#ebar p{margin:0;font-size:14px}#ebar .row{align-items:center}#esz{font-size:14px}.edit #ebar{display:grid}.edit #hud button,.edit #stick{pointer-events:auto;outline:2px dashed #fff4e6aa;outline-offset:2px}.edit #hud .sel{outline:3px solid var(--hot)}.edit #big,.edit #feed,.edit #shopb,.edit #info,.edit #ammo,.edit #x,.edit #vig,.edit #pow{visibility:hidden}
@@ -163,6 +164,7 @@ input[type=text],input:not([type]),select{font:16px Saira,sans-serif;min-height:
 <script src="engine.js"></script>
 <script src="audio.js"></script>
 <script src="radio.js"></script>
+<script src="daily.js"></script>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="castle.js"></script>
