@@ -6,7 +6,7 @@ const files=new Map();
 for(const f of fs.readdirSync(DIR)){const ext=f.split('.').pop();if(!TYPES[ext]||f==='index.src.html')continue;const raw=fs.readFileSync(path.join(DIR,f));files.set('/'+f,{raw,gz:ext==='png'?null:zlib.gzipSync(raw),type:TYPES[ext],tag:'"'+crypto.createHash('sha1').update(raw).digest('hex').slice(0,16)+'"'})}
 files.set('/',files.get('/index.html'));
 const server=http.createServer((q,s)=>{let p=q.url.split('?')[0];if(p==='/health'){s.end('ok');return}
-const dl=p==='/download';if(dl)p='/operation-vanguard.html';const f=files.get(p);if(!f||(q.method!=='GET'&&q.method!=='HEAD')){s.writeHead(404);s.end('Not found');return}
+const dl=p==='/download';/* a saved web page cannot run on an iPhone, so show the install steps instead */if(dl&&/iPhone|iPad|iPod/.test(q.headers['user-agent']||'')){s.writeHead(302,{Location:'/?install'});s.end();return}if(dl)p='/operation-vanguard.html';const f=files.get(p);if(!f||(q.method!=='GET'&&q.method!=='HEAD')){s.writeHead(404);s.end('Not found');return}
 const h={'Content-Type':f.type,'Cache-Control':'no-cache',ETag:f.tag,'X-Content-Type-Options':'nosniff'};if(dl)h['Content-Disposition']='attachment; filename="operation-vanguard.html"';
 if(q.headers['if-none-match']===f.tag&&!dl){s.writeHead(304,h);s.end();return}
 const gz=f.gz&&/gzip/.test(q.headers['accept-encoding']||'');if(gz)h['Content-Encoding']='gzip';const b=gz?f.gz:f.raw;h['Content-Length']=b.length;s.writeHead(200,h);s.end(q.method==='HEAD'?undefined:b)});

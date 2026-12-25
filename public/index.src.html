@@ -112,6 +112,8 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 @media(orientation:portrait){#pow{left:calc(12px + var(--l));transform:none;text-align:left;top:calc(172px + var(--t))}#squad{top:calc(244px + var(--t))}}
 #ebar{display:none;position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(300px,56vw);background:#2a1a26ee;border:1px solid #fff4e666;padding:12px;gap:8px;z-index:3}#ebar p{margin:0;font-size:14px}#ebar .row{align-items:center}#esz{font-size:14px}.edit #ebar{display:grid}.edit #hud button,.edit #stick{pointer-events:auto;outline:2px dashed #fff4e6aa;outline-offset:2px}.edit #hud .sel{outline:3px solid var(--hot)}.edit #big,.edit #feed,.edit #shopb,.edit #info,.edit #ammo,.edit #x,.edit #vig,.edit #pow{visibility:hidden}
 @media(orientation:landscape){#ebar{top:40%;width:min(330px,40vw)}}
+#getapp{align-self:flex-start;background:#1b0f18c0}@media(orientation:landscape){#getapp{display:none}}
+#getd{z-index:4;background:#2a1a26}#getb{display:grid;gap:12px;justify-items:center;width:min(430px,100%)}#getb ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left;width:100%}#getb li{display:flex;gap:14px;align-items:center;background:#1b0f18;padding:12px 14px}#getb li>i{flex:none;width:44px;text-align:center;font-style:normal;color:var(--hot)}#getb li>span{flex:1}#getb svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#getb li>span svg{width:22px;height:22px}#getb a{color:inherit}#pci{flex:1}#pcode{width:min(430px,100%);height:80px;font-size:16px;background:#1b0f18;color:var(--ink);user-select:text;-webkit-user-select:text}
 .modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .swb{width:44px;height:44px;border:2px solid #0006}.swb[aria-pressed=true]{border:4px solid var(--ink)}
 h3,h4{font:800 21px/1.1 "Saira Condensed",sans-serif;margin:4px 0 0}h4{font-size:18px}h3 small{font-weight:500;color:var(--dim)}
@@ -126,7 +128,7 @@ input[type=text],input:not([type]),select{font:16px Saira,sans-serif;min-height:
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--b));width:min(760px,calc(100% - 16px));max-height:62%;background:#2a1a26f2;display:flex;flex-direction:column;padding:12px}#shopc{overflow:auto;touch-action:pan-y;display:grid;gap:8px;margin-bottom:10px}
 @media(orientation:landscape){#shop{max-height:72%}}
 </style>
-<div class="ov" id="menu"><h1>Operation Vanguard</h1>
+<div class="ov" id="menu"><h1>Operation Vanguard</h1><button class="opt" id="getapp" hidden>Get the app</button>
 <div id="sheet"><div class="row" id="tabs"><button class="opt" id="opt" style="order:9;margin-left:auto" aria-label="Settings">Settings</button></div><div id="lvl"></div><div id="panel"></div></div></div>
 <div id="shop" hidden><div id="shopc"></div><div class="row"><button class="go" id="shopr">Ready</button><button class="opt" id="shopx">Look around</button></div></div>
 <div class="ov dark" id="pause" hidden><h2 id="pt">Paused</h2>
@@ -139,8 +141,10 @@ input[type=text],input:not([type]),select{font:16px Saira,sans-serif;min-height:
 <label>High detail (shadows, resolution) <input type="checkbox" id="hq"></label></div>
 <p id="keys">Keyboard: WASD move, mouse aim, left click fire, right click zoom or tank turret, Space jump, Shift sprint, C crouch (hold it while sprinting to slide), R reload, Q or wheel swap weapon or seat, G grenade, F melee, E use or exit, B setup shop, T place portal, hold Space to fly a jetpack, X mech self-destruct, Esc pause.</p>
 <button class="opt" id="mvb">Move touch buttons</button>
-<button class="opt" id="inst">Install on this device</button><p class="note" id="insth" hidden>iPhone or iPad: open the Share menu and choose Add to Home Screen. Android or computer: open the browser menu and choose Install app. You can also <a href="download" style="color:inherit">download the game as one file</a> to play solo offline.</p>
+<button class="opt" id="inst">Get the app</button>
+<div class="set" id="pcb"><h4>Move your progress</h4><p class="note">Copy your code on one device or browser, then paste it on another to bring your level and unlocks.</p><div class="row"><button class="opt" id="pcs">Copy progress code</button></div><div class="row"><input id="pci" placeholder="Paste a code" aria-label="Progress code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="opt" id="pcl">Load</button></div><p class="note" id="pcm" role="status"></p></div>
 <div class="row"><button class="go" id="resume">Resume</button><button class="opt" id="quit">Quit match</button></div></div>
+<div class="ov dark" id="getd" hidden><h2>Get the app</h2><div id="getb"></div><p class="note">The installed app may start at level 1. Copy your progress code now, then paste it in the app under Settings.</p><textarea id="pcode" hidden readonly aria-label="Text to copy"></textarea><div class="row"><button class="opt" id="pcc">Copy progress code</button><button class="opt" id="getx">Close</button></div></div>
 <div id="ebar" role="group" aria-label="Button layout"><p>Drag any button to move it. Portrait and landscape are saved separately.</p><div class="row"><button class="opt" id="esm">Smaller</button><button class="opt" id="ebg">Bigger</button><span id="esz"></span></div><div class="row"><button class="opt" id="ers">Reset</button><button class="go" id="edn">Done</button></div></div>
 <div class="ov dark" id="over" hidden><h2 id="oh"></h2><p id="ot"></p><div id="xpb"></div><div id="stats"></div><div id="unl"></div><div class="row"><button class="go" id="again">Deploy again</button><button class="opt" id="home">Menu</button></div></div>
 <script src="engine.js"></script>
