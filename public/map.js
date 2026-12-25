@@ -1,5 +1,5 @@
 /* ===== Arena generator: 168 x 168 m, 49 zones, new every match ===== */
-const HALF=84,GN=168,BC=6,BN=28;
+let HALF=84,GN=168,BN=28,HQON=true;const BC=6;
 let boxes=[],buckets=[],hazards=[],PADS=[],RACKS=[],MEDS=[],POW=[],SPOTS=[],BAYS=[[13,13],[-13,-13],[-13,13],[13,-13]],TH=THEMES[0],TI=0,TOD=1,MAPSEED=1;
 const CRATE={x:-3.4,z:0,cd:0};
 let COL={},IND,IND2,CRIM,GOLD,VENT=[.22,1.15,.06],BOLT=VENT;
@@ -41,12 +41,13 @@ function atmosphere(){const t=TOD,ti=TH.tint,m=(a,k=1)=>a.map((v,i)=>v*(1+(ti[i]
 const A=[{s:[.45,.8,.38],sunC:[2.7,2.45,2.05],ambS:[.44,.52,.68],ambG:[.3,.27,.23],hz:[.66,.74,.82],hs:[.95,.92,.82],mid:[.34,.54,.8],zen:[.1,.26,.56],mtn:[.36,.4,.46],moon:[.75,.8,.86],st:0},{s:[-.62,.5,-.6],sunC:[2.5,1.62,.98],ambS:[.3,.33,.48],ambG:[.3,.17,.15],hz:[.5,.26,.27],hs:[1.05,.56,.28],mid:[.33,.17,.28],zen:[.035,.075,.14],mtn:[.2,.09,.12],moon:[1,.82,.66],st:.45},{s:[.5,.7,-.45],sunC:[.5,.66,1.02],ambS:[.17,.22,.38],ambG:[.09,.1,.14],hz:[.085,.11,.2],hs:[.16,.2,.32],mid:[.04,.055,.12],zen:[.012,.018,.05],mtn:[.03,.035,.06],moon:[.95,.98,1.1],st:1}][t];
 setSun(A.s);for(const k of['sunC','ambS','ambG','mtn','moon'])ENV[k]=m(A[k],.5);for(const k of['hz','hs','mid','zen'])ENV[k]=m(A[k]);if(TH.space){for(const k of['hz','hs'])ENV[k]=[.05,.055,.07];ENV.mid=[.015,.017,.025];ENV.zen=[.004,.005,.01];ENV.mtn=[.3,.3,.3].map(v=>v*[1,.6,.25][t]);A.st=1.2}
 const cl=TH.space?0:TH.w==='rain'?1.5:1;ENV.sky=[A.st,cl,TH.mt,TH.n==='Neon Spire'&&t===0?0:1];ENV.dust=mul(C(TH.dust),1);ENV.rip=TH.rip;ENV.fog=TH.space?.35:TH.w==='rain'?1.7:TH.w==='spore'||TH.w==='ash'?1.4:1;ENV.torch=t===2?1:0}
-const GH=new Float32Array(GN*GN),FF0=new Int16Array(GN*GN),Q=new Int16Array(GN*GN);
+let GH=new Float32Array(GN*GN),FF0=new Int16Array(GN*GN),Q=new Int32Array(GN*GN);
+function setSize(h){if(h===HALF)return;HALF=h;GN=h*2;BN=h/3;GH=new Float32Array(GN*GN);FF0=new Int16Array(GN*GN);Q=new Int32Array(GN*GN)}
 /* the menu keeps the ground in front of its camera clear */
 let menuClear=false;
 /* VOIDM: islands over a drop. BY: height the match is played at */
 let VOIDM=false,BY=0;
-function buildMap(ti,tod,sd,menu=false,castle=false){menuClear=menu;if(castle){makeCastle(ti,tod,sd);staticDirty=true;return}VOIDM=false;BY=0;for(let tryN=0;tryN<8;tryN++){makeMap(ti,tod,sd+tryN*7919);flow([{x:0,z:3,y:2}]);if(PADS.every(p=>FF0[cell(p[0],p[1])]>0))break}staticDirty=true}
+function buildMap(ti,tod,sd,menu=false,castle=false){setSize(84);HQON=!castle;menuClear=menu;if(castle){makeCastle(ti,tod,sd);staticDirty=true;return}VOIDM=false;BY=0;for(let tryN=0;tryN<8;tryN++){makeMap(ti,tod,sd+tryN*7919);flow([{x:0,z:3,y:2}]);if(PADS.every(p=>FF0[cell(p[0],p[1])]>0))break}staticDirty=true}
 /* lookup tables for collision and pathfinding */
 function indexMap(){buckets=Array.from({length:BN*BN},()=>[]);for(const b of boxes){const f=v=>clamp(V.floor((v+HALF)/BC),0,BN-1);for(let j=f(b.z0-2.3);j<=f(b.z1+2.3);j++)for(let i=f(b.x0-2.3);i<=f(b.x1+2.3);i++)buckets[j*BN+i].push(b)}
 GH.fill(0);for(const b of boxes){if(b.roof)continue;for(let j=V.max(0,V.floor(b.z0+HALF-.9));j<=V.min(GN-1,b.z1+HALF+.9);j++)for(let i=V.max(0,V.floor(b.x0+HALF-.9));i<=V.min(GN-1,b.x1+HALF+.9);i++){const x=i-HALF+.5,q=j-HALF+.5;if(x+.4>b.x0&&x-.4<b.x1&&q+.4>b.z0&&q-.4<b.z1&&b.y1>GH[j*GN+i])GH[j*GN+i]=b.y1}}
@@ -87,6 +88,6 @@ function ceilAt(x,z,y,h){for(const b of bk(x,z))if(b.roof&&b.y0>=y+h*.6&&b.y0<y+
 function collide(o,r,ht,st=.56){let hit=0;for(let k=0;k<2;k++)for(const b of bk(o.x,o.z)){if(b.roof||b.y1<=o.y+st||b.y0>=o.y+ht)continue;const px=clamp(o.x,b.x0,b.x1),pz=clamp(o.z,b.z0,b.z1);let dx=o.x-px,dz=o.z-pz,d=dx*dx+dz*dz;if(d>=r*r)continue;hit=1;if(d>1e-8){d=V.sqrt(d);o.x=px+dx/d*r;o.z=pz+dz/d*r}else{const e=[o.x-b.x0,b.x1-o.x,o.z-b.z0,b.z1-o.z],i=e.indexOf(V.min(...e));if(i===0)o.x=b.x0-r;else if(i===1)o.x=b.x1+r;else if(i===2)o.z=b.z0-r;else o.z=b.z1+r}}
 const L=HALF-.1-r;if(V.abs(o.x)>L||V.abs(o.z)>L)hit=1;o.x=clamp(o.x,-L,L);o.z=clamp(o.z,-L,L);return hit}
 const cell=(x,z)=>clamp(V.floor(z+HALF),0,GN-1)*GN+clamp(V.floor(x+HALF),0,GN-1),DIRS=[[1,0],[-1,0],[0,1],[0,-1]];
-function flow(ts,FF=FF0){FF.fill(-1);let a=0,b=0;for(const t of ts){const s=cell(t.x,t.z);if(FF[s]<0){FF[s]=0;Q[b++]=s}}while(a<b){const c=Q[a++],i=c%GN,j=c/GN|0;for(const[p,q]of DIRS){const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]>=0||GH[n]>500)continue;const up=GH[c]-GH[n];if(up>1.45||up<-4.5)continue;FF[n]=FF[c]+1;Q[b++]=n}}}
+function flow(ts,FF=FF0,lim=32000){FF.fill(-1);let a=0,b=0;for(const t of ts){const s=cell(t.x,t.z);if(FF[s]<0){FF[s]=0;Q[b++]=s}}while(a<b){const c=Q[a++],i=c%GN,j=c/GN|0;if(FF[c]>=lim)continue;for(const[p,q]of DIRS){const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]>=0||GH[n]>500)continue;const up=GH[c]-GH[n];if(up>1.45||up<-4.5)continue;FF[n]=FF[c]+1;Q[b++]=n}}}
 function follow(e,FF=FF0){const c=cell(e.x,e.z),i=c%GN,j=c/GN|0;let best=FF[c]<0?9999:FF[c],bx=0,bz=0,bh=0,f=0;for(let p=-1;p<2;p++)for(let q=-1;q<2;q++){if(!p&&!q)continue;const u=i+p,v=j+q;if(u<0||v<0||u>=GN||v>=GN)continue;const n=v*GN+u;if(FF[n]<0||GH[n]-GH[c]>1.45)continue;if(p&&q){const a=GH[j*GN+u],b=GH[v*GN+i];if(V.abs(a-GH[c])>.1||V.abs(b-GH[c])>.1||V.abs(GH[n]-GH[c])>.1)continue}const w=FF[n]-(p&&q?.4:0);if(w<best){best=w;bx=u-HALF+.5;bz=v-HALF+.5;bh=GH[n];f=1}}
 if(!f)return null;const dx=bx-e.x,dz=bz-e.z,l=hyp(dx,dz)||1;return{x:dx/l,z:dz/l,h:bh}}

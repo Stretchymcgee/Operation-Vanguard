@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Operation Vanguard</title>
-<meta name="claude:search" content="Operation Vanguard is a first-person sci-fi shooter where a squad of up to four holds an outpost against endless waves of alien Vesk, or fights in Team deathmatch, Free for all, Capture the flag and Castle wars with up to 12 fighters and bots filling empty spots. It has ten map types laid out at random, day, dusk and night, 72 weapons with optics, ammo and attachments, drivable truck, tank and mech, and levels that unlock helmets, armor and weapon skins. Plays with touch, keyboard and mouse, or gamepad.">
+<meta name="claude:search" content="Operation Vanguard is a first-person sci-fi shooter where a squad of up to four holds an outpost against endless waves of alien Vesk, or fights in Team deathmatch, Free for all, Capture the flag, Castle wars and Orbital strike, a co-op mode of missions on huge random planets, with up to 12 fighters and bots filling empty spots. It has ten map types laid out at random, day, dusk and night, 72 weapons with optics, ammo and attachments, drivable truck, tank and mech, and levels that unlock helmets, armor and weapon skins. Plays with touch, keyboard and mouse, or gamepad.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <!--PWA-->
 <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;800&family=Saira:wght@400;600&display=swap" rel="stylesheet">
@@ -71,7 +71,7 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="hud" hidden>
 <div id="vig"></div><div id="dmg"></div><div id="scope"></div>
 <canvas id="radar" width="208" height="208" aria-label="Motion tracker"></canvas>
-<div id="vit"><i><b id="sh"></b></i><i><b id="hp"></b></i><i id="ari" hidden><b id="arb"></b></i><div id="vbar" hidden><span id="vn"></span><i><b id="vb"></b></i></div></div><div id="squad"></div><div id="pow"></div><div id="tags"></div>
+<div id="vit"><i><b id="sh"></b></i><i><b id="hp"></b></i><i id="ari" hidden><b id="arb"></b></i><div id="vbar" hidden><span id="vn"></span><i><b id="vb"></b></i></div></div><div id="squad"></div><div id="pow"></div><div id="mis"></div><div id="marks"></div><div id="tags"></div>
 <div id="boss" hidden><span id="bn"></span><i><b id="bh"></b></i></div>
 <div id="info"><div class="n" id="score">0</div><div id="cash"></div><div id="wv"></div><div id="left"></div><div id="lives"></div></div>
 <div id="ammo"><div class="n"><span id="mag"></span> <small id="res"></small></div><div id="wn"></div><div id="gr"></div></div>
@@ -80,11 +80,13 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 <div id="feed" aria-live="polite"></div>
 <button id="use" hidden></button>
 <button id="pz" aria-label="Pause">II</button><button id="exitv" hidden>Exit</button><button id="shopb" hidden>Set up</button>
+<div id="ord" hidden></div><button id="skip" hidden>Skip</button>
 <div id="pads">
 <div id="stick"><b></b></div>
 <button data-k="fire" aria-label="Fire" style="width:84px;height:84px;right:calc(22px + var(--r));bottom:calc(74px + var(--b))"><svg viewBox="0 0 24 24" style="width:42px;height:42px"><circle cx="12" cy="12" r="6"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
 <button data-k="jump" aria-label="Jump" style="right:calc(20px + var(--r));bottom:calc(10px + var(--b))"><svg viewBox="0 0 24 24"><path d="M5 13l7-7 7 7M5 19l7-7 7 7"/></svg></button>
 <button data-k="reload" aria-label="Reload" style="right:calc(84px + var(--r));bottom:calc(10px + var(--b))"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 5M20 3v6h-6"/></svg></button>
+<button data-k="ord" aria-label="Ordnance" hidden style="right:calc(172px + var(--r));bottom:calc(214px + var(--b));width:66px;border-color:#ff6a3d;font-size:14px">Call in</button>
 <button data-k="crouch" aria-label="Crouch, or hold while running to slide" style="right:calc(148px + var(--r));bottom:calc(10px + var(--b))"><svg viewBox="0 0 24 24"><path d="M5 5l7 7 7-7M5 11l7 7 7-7M5 21h14"/></svg></button>
 <button data-k="melee" aria-label="Melee" style="right:calc(114px + var(--r));bottom:calc(74px + var(--b))"><svg viewBox="0 0 24 24"><path d="M6 11V7h3v4M9 7V5h3v6M12 6h3v5M15 8h3v7l-3 5H8l-3-5v-4h7"/></svg></button>
 <button data-k="nade" aria-label="Grenade" style="right:calc(108px + var(--r));bottom:calc(138px + var(--b))"><svg viewBox="0 0 24 24"><circle cx="11" cy="15" r="6"/><path d="M11 9V5h4l3 4"/></svg></button>
@@ -114,6 +116,12 @@ canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-acti
 @media(orientation:landscape){#ebar{top:40%;width:min(330px,40vw)}}
 #getapp{align-self:flex-start;background:#1b0f18c0}@media(orientation:landscape){#getapp{display:none}}
 #getd{z-index:4;background:#2a1a26}#getb{display:grid;gap:12px;justify-items:center;width:min(430px,100%)}#getb ol{list-style:none;margin:0;padding:0;display:grid;gap:10px;text-align:left;width:100%}#getb li{display:flex;gap:14px;align-items:center;background:#1b0f18;padding:12px 14px}#getb li>i{flex:none;width:44px;text-align:center;font-style:normal;color:var(--hot)}#getb li>span{flex:1}#getb svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#getb li>span svg{width:22px;height:22px}#getb a{color:inherit}#pci{flex:1}#pcode{width:min(430px,100%);height:80px;font-size:16px;background:#1b0f18;color:var(--ink);user-select:text;-webkit-user-select:text}
+#mis{position:absolute;left:calc(12px + var(--l));top:calc(174px + var(--t));white-space:pre;font:600 15px/1.35 "Saira Condensed",sans-serif;color:#ffd98a;max-width:62vw}.orb #squad,.orb #pow{top:calc(262px + var(--t));left:calc(12px + var(--l));transform:none;text-align:left}.orb #pow{top:calc(330px + var(--t))}#radar{pointer-events:auto}
+#marks div{position:absolute;left:0;top:0;font:600 15px/1 "Saira Condensed",sans-serif;color:#22101a;background:#ffd98a;padding:4px 7px;white-space:nowrap;text-shadow:none}#marks .ex{background:#6fe08a}
+#ord{z-index:1;position:absolute;left:calc(12px + var(--l));bottom:calc(196px + var(--b));display:grid;gap:5px;pointer-events:auto;width:190px}#ord button{min-height:44px;background:#1b0f18e0;border:1px solid var(--hot);text-align:left;padding:0 12px}#ord .cd{opacity:.55;border-color:#fff4e666}#skip{position:fixed;visibility:visible;pointer-events:auto;right:calc(16px + var(--r));bottom:calc(20px + var(--b));min-height:44px;padding:0 20px;background:#1b0f18c0;border:1px solid var(--ink)}
+@media(orientation:landscape){#ord{left:50%;transform:translateX(-50%);bottom:calc(74px + var(--b));width:auto;grid-auto-flow:column}.orb #mis{left:calc(126px + var(--l));top:calc(48px + var(--t));max-width:26vw;white-space:pre-wrap;font-size:14px}.orb #squad{top:calc(172px + var(--t))}.orb #pow{top:calc(104px + var(--t));left:50%;transform:translateX(-50%)}#ord button{max-width:112px;font-size:14px;line-height:1.05}#orbp{max-height:calc(100% - 16px)}#orbp .card{padding-top:5px;padding-bottom:5px}}
+#orbp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + var(--b));width:min(860px,calc(100% - 16px));max-height:74%;background:#2a1a26f4;display:flex;flex-direction:column;gap:8px;padding:12px;z-index:2}#orbc{overflow:auto;touch-action:pan-y;display:grid;gap:8px;align-content:start}#orbp button{touch-action:pan-y}.mis{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}#tmap{position:fixed;inset:0;display:grid;place-items:center;background:#1b0f18d0;z-index:2}#tmap canvas{width:min(94vw,86vh);height:min(94vw,86vh);border:1px solid #fff4e666}[hidden]{display:none!important}
+.arm #menu h1,.arm #getapp{display:none}
 .modes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .swb{width:44px;height:44px;border:2px solid #0006}.swb[aria-pressed=true]{border:4px solid var(--ink)}
 h3,h4{font:800 21px/1.1 "Saira Condensed",sans-serif;margin:4px 0 0}h4{font-size:18px}h3 small{font-weight:500;color:var(--dim)}
@@ -139,24 +147,28 @@ input[type=text],input:not([type]),select{font:16px Saira,sans-serif;min-height:
 <label>Auto-fire when on target <input type="checkbox" id="auto"></label>
 <label>Invert look <input type="checkbox" id="inv"></label>
 <label>High detail (shadows, resolution) <input type="checkbox" id="hq"></label></div>
-<p id="keys">Keyboard: WASD move, mouse aim, left click fire, right click zoom or tank turret, Space jump, Shift sprint, C crouch (hold it while sprinting to slide), R reload, Q or wheel swap weapon or seat, G grenade, F melee, E use or exit, B setup shop, T place portal, hold Space to fly a jetpack, X mech self-destruct, Esc pause.</p>
+<p id="keys">Keyboard: WASD move, mouse aim, left click fire, right click zoom or tank turret, Space jump, Shift sprint, C crouch (hold it while sprinting to slide), 3 to 7 call-ins and M map in Orbital strike, R reload, Q or wheel swap weapon or seat, G grenade, F melee, E use or exit, B setup shop, T place portal, hold Space to fly a jetpack, X mech self-destruct, Esc pause.</p>
 <button class="opt" id="mvb">Move touch buttons</button>
 <button class="opt" id="inst">Get the app</button>
 <div class="set" id="pcb"><h4>Move your progress</h4><p class="note">Copy your code on one device or browser, then paste it on another to bring your level and unlocks.</p><div class="row"><button class="opt" id="pcs">Copy progress code</button></div><div class="row"><input id="pci" placeholder="Paste a code" aria-label="Progress code" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="opt" id="pcl">Load</button></div><p class="note" id="pcm" role="status"></p></div>
 <div class="row"><button class="go" id="resume">Resume</button><button class="opt" id="quit">Quit match</button></div></div>
 <div class="ov dark" id="getd" hidden><h2>Get the app</h2><div id="getb"></div><p class="note">The installed app may start at level 1. Copy your progress code now, then paste it in the app under Settings.</p><textarea id="pcode" hidden readonly aria-label="Text to copy"></textarea><div class="row"><button class="opt" id="pcc">Copy progress code</button><button class="opt" id="getx">Close</button></div></div>
 <div id="ebar" role="group" aria-label="Button layout"><p>Drag any button to move it. Portrait and landscape are saved separately.</p><div class="row"><button class="opt" id="esm">Smaller</button><button class="opt" id="ebg">Bigger</button><span id="esz"></span></div><div class="row"><button class="opt" id="ers">Reset</button><button class="go" id="edn">Done</button></div></div>
+<div id="orbp" hidden><div class="row" id="orbt"><button class="opt" data-o="map">Star map</button><button class="opt" data-o="ord">Ordnance</button></div><div id="orbc"></div><div class="row"><button class="go" id="orbl">Launch</button><button class="opt" id="orbx">Close</button></div></div>
+<div id="tmap" hidden><canvas width="900" height="900" aria-label="Planet map"></canvas></div>
 <div class="ov dark" id="over" hidden><h2 id="oh"></h2><p id="ot"></p><div id="xpb"></div><div id="stats"></div><div id="unl"></div><div class="row"><button class="go" id="again">Deploy again</button><button class="opt" id="home">Menu</button></div></div>
 <script src="engine.js"></script>
 <script src="data.js"></script>
 <script src="map.js"></script>
 <script src="castle.js"></script>
+<script src="planet.js"></script>
 <script src="game.js"></script>
 <script src="modes.js"></script>
 <script src="vesk.js"></script>
 <script src="models.js"></script>
 <script src="play.js"></script>
 <script src="net.js"></script>
+<script src="orbit.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>

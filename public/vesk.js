@@ -1,5 +1,5 @@
 /* ===== Vesk behaviour (runs on the host) ===== */
-function entities(){const L=[];const add=(o,id,veh,loud)=>{const v=veh&&vs.find(v=>v.id===veh);L.push(v?{id,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,veh:v,loud:3,h:1.4}:{id,x:o.x,y:o.y,z:o.z,vx:o.vx||0,vz:o.vz||0,loud,h:o.crouch?.75:1.15})};if(pl&&!pl.dead)add(pl,net.id,pl.veh,pl.loud);for(const r of rem.values())if(!r.dead)add(r,r.id,r.veh,r.loud);return L}
+function entities(){const L=[];const add=(o,id,veh,loud)=>{const v=veh&&vs.find(v=>v.id===veh);L.push(v?{id,x:v.x,y:v.y,z:v.z,vx:v.vx,vz:v.vz,veh:v,loud:3,h:1.4}:{id,x:o.x,y:o.y,z:o.z,vx:o.vx||0,vz:o.vz||0,loud,h:o.crouch?.75:1.15})};if(pl&&!pl.dead&&!pl.aboard&&!pl.pod&&!(orb()&&cut))add(pl,net.id,pl.veh,pl.loud);for(const r of rem.values())if(!r.dead&&!r.aboard)add(r,r.id,r.veh,r.loud);return L}
 function hitEnt(t,d,x,z,kx=0,kz=0,slow=0){if(t.veh)return vehHurt(t.veh,d);if(t.id===net.id){hurtPl(d,x,z);pl.vx+=kx;pl.vz+=kz;if(slow)pl.slow=1.6}else emit('d',t.id,V.round(d),V.round(x),V.round(z),V.round(kx),V.round(kz),slow)}
 function addBolt(x,y,z,vx,vy,vz,d,kd){const a=[x,y,z,vx,vy,vz].map(v=>V.round(v*100)/100);bolts.push({x,y,z,vx,vy,vz,t:3.4,d,kd});emit('b',...a,d,kd);boltFx({x,y,z},kd)}
 function boltFx(p,kd){flash(p.x,p.y,p.z,5,VENT.map(v=>v*1.6+.2),.08);tone(.12,kd===3?1500:kd===1?1100:820,240,.13,p,'sawtooth')}
@@ -8,7 +8,7 @@ function lob(e,t,r,d,sx=0,sz=0){const m=muz(e),D_=hyp(t.x-e.x,t.z-e.z),q=clamp(D
 /* thrown explosives are rationed: one across the whole wave every 9 to 14 seconds, and rarely twice from the same Vesk */
 function canLob(e){if(time<(g.lobT||0)||time<(e.lobT||0))return false;g.lobT=time+rnd(9,14);e.lobT=time+rnd(25,40);return true}
 function fireAt(e,t){const k=e.k,m=muz(e),d=hyp(t.x-m[0],t.z-m[2]),q=d/k.bs*.55;if(k.mortar&&canLob(e))return lob(e,t,3.6,70);const err=k.err*(t.loud<=0&&!t.veh?2:1);let dx=t.x+t.vx*q-m[0],dy=t.y+t.h-m[1],dz=t.z+t.vz*q-m[2];const l=hyp(dx,dy,dz);for(const s of k.tri?[-.13,0,.13]:[0]){const X=dx/l+dz/l*s+rnd(-1,1)*err,Y=dy/l+rnd(-1,1)*err*.6,Z=dz/l-dx/l*s+rnd(-1,1)*err;addBolt(...m,X*k.bs,Y*k.bs,Z*k.bs,k.dmg,k.ice?1:k.mortar?4:0)}}
-function updEn(e,dt){const k=e.k,sw=(g.mods.swift?1.25:1)*(e.cold>0?.5:1);e.ph+=dt;for(const q of['fl','sf','panic','atk','mc','cold','hz'])e[q]=V.max(0,(e[q]||0)-dt);e.sl+=dt;if(e.ms&&e.sl>5&&e.s<e.ms&&(k.sh||e.s>0))e.s=V.min(e.ms,e.s+e.ms*.3*dt);
+function updEn(e,dt){if(e.k.stat)return updStat(e,dt);if(e.idle){e.ph+=dt;e.sl+=dt;e.fl=V.max(0,e.fl-dt);e.seeT-=dt;let w=e.sl<1;if(!w&&e.seeT<=0){e.seeT=.5;for(const q of ents){const d=hyp(q.x-e.x,q.z-e.z);if(d<(q.loud>0?46:q.h<1?9:20)&&(d<12||los(e,q,e.k.fly?0:V.min(3,e.k.h[0]*.9),q.h)))w=1}}if(!w)return;for(const q of en)if(q.idle&&hyp(q.x-e.x,q.z-e.z)<18)q.idle=0;e.idle=0;tone(.25,500,900,.2,e,'square')}const k=e.k,sw=(g.mods.swift?1.25:1)*(e.cold>0?.5:1);e.ph+=dt;for(const q of['fl','sf','panic','atk','mc','cold','hz'])e[q]=V.max(0,(e[q]||0)-dt);e.sl+=dt;if(e.ms&&e.sl>5&&e.s<e.ms&&(k.sh||e.s>0))e.s=V.min(e.ms,e.s+e.ms*.3*dt);
 if(e.burn>0){e.burn-=dt;e.bq=(e.bq||0)-dt;if(e.bq<=0){e.bq=.4;const by=e.bby;hurtE(e,7+e.mh*.012,{by,w:e.bw});if(e.dead)return}}
 let t=ents.find(q=>q.id===e.tid);e.rt2=(e.rt2||0)-dt;if(!t||e.rt2<=0){e.rt2=rnd(1,2);let bd=1e9;for(const q of ents){const d=hyp(q.x-e.x,q.z-e.z)*(q.loud>0?1:1.5)*(q.id===e.tid?.75:1)*(q.veh?.85:1);if(d<bd){bd=d;t=q}}e.tid=t?t.id:0}
 const alive=!!t;if(!t)t={x:0,y:2,z:0,vx:0,vz:0,h:1,loud:0};const dx=t.x-e.x,dz=t.z-e.z,dy=t.y-e.y,d=hyp(dx,dz)||.01,tr=t.veh?t.veh.k.r-.3:0;
@@ -33,7 +33,7 @@ if(!e.und){if(alive&&!t.veh&&d<k.r+.45&&V.abs(dy)<1.5){e.x-=dx/d*(k.r+.45-d);e.z
 const bs=e.t==='boss'?1.45:.56;if(k.fly){e.x=clamp(e.x,2-HALF,HALF-2);e.z=clamp(e.z,2-HALF,HALF-2);const f=floorAt(e.x,e.z,40);if(e.y<f+.7)e.y+=8*dt}
 else{collide(e,k.r,V.min(2.4,k.h[0]+.2),bs);const f=floorAt(e.x,e.z,e.y,.25,bs);if(jumpTo&&e.y<=f+.02){e.vy=V.sqrt(2*17*(jumpTo-e.y+.35));e.y+=.02;e.air=1}if(e.y>f+.01||e.vy>0){e.vy-=17*dt;const od=e.y;e.y+=e.vy*dt;if(e.y<=f){e.y=f;e.vy=0;e.air=0;e.lp=0}else if(!e.air&&od-f<.6)e.y=f}else e.y=lerp(e.y,f,V.min(1,dt*14))}
 const mvd=hyp(e.vx,e.vz),want=e.dash>0?V.atan2(e.vx,e.vz):face&&alive&&e.panic<=0?V.atan2(dx,dz):mvd>.5?V.atan2(e.vx,e.vz):e.a;const da=wrap(want-e.a);e.a+=clamp(da,-1,1)*V.min(1,dt*(e.t==='bul'?3:e.t==='boss'?2:k.pts>=400?3.5:8));e.gait+=mvd*dt;
-e.still+=dt;if(e.still>18){if(hyp(e.x-e.lx,e.z-e.lz)<2.5&&!e.see){const p=pick(PADS);e.x=p[0]+rnd(-2,2);e.z=p[1]+rnd(-2,2);e.y=0}e.still=0;e.lx=e.x;e.lz=e.z}
+e.still+=dt;if(e.still>18){if(!orb()&&hyp(e.x-e.lx,e.z-e.lz)<2.5&&!e.see){const p=pick(PADS);e.x=p[0]+rnd(-2,2);e.z=p[1]+rnd(-2,2);e.y=0}e.still=0;e.lx=e.x;e.lz=e.z}
 if(!alive||e.panic>0||e.und)return;
 if(k.melee&&!k.charge&&e.mc<=0&&d<k.mr+tr&&V.abs(dy)<2.4){e.mc=e.t==='nip'?.95:1.6;e.atk=.4;e.tm=.22;tone(.15,e.t==='nip'?900:240,120,.2,e,'sawtooth')}
 if(e.tm>0){e.tm-=dt;if(e.tm<=0&&d<k.mr*1.15+tr&&V.abs(dy)<2.5){const q=e.t==='nip'?2:8;hitEnt(t,k.melee*(e.cl0?1.4:1),e.x,e.z,dx/d*q,dz/d*q)}}
@@ -45,7 +45,7 @@ else{e.b=k.burst;e.bt=.18}if(k.nade&&d>9&&d<20&&rnd()<.08&&canLob(e))lob(e,t,4,7
 /* ===== Drawing the Vesk ===== */
 function legs(m,e,hy,w,len,c,c2,th,rate=3.2){const a=e.gait*rate/len**.5,mv=V.min(1,hyp(e.vx,e.vz)/2);for(const s of[1,-1]){const q=V.sin(a+(s>0?0:PI))*.75*mv,lift=V.max(0,V.cos(a+(s>0?0:PI)))*.5*mv,h=T(m,s*w,hy,0,-.5-q,0,0);P(BEV,h,0,-len*.24,0,th*1.35,len*.56,th*1.5,c);const k=T(h,0,-len*.48,0,1.15+lift,0,0);P(BEV,k,0,-len*.2,0,th*.85,len*.46,th*.9,c2);const f=T(k,0,-len*.4,0,-.95+q*.3,0,0);P(BEV,f,0,-len*.13,0,th*.7,len*.32,th*.75,c);P(TAP,f,0,-len*.29,th*.7,th*1.2,len*.1,th*2.6,c2)}}
 const THERM=[2.2,.7,.15];
-function drawEn(e,dead){if(e.und){const w=T(null,e.x,e.y,e.z);P(ROCK,w,0,.05,0,1.7,.7+V.sin(e.ph*9)*.1,1.7,mixc(COL.ground,COL.rock,.4),0,0,e.ph*2);if(rnd()<.5)puff(e.x+rnd(-.6,.6),e.y+.2,e.z+rnd(-.6,.6),rnd(-1,1),rnd(.6,1.6),rnd(-1,1),.8,.3,.8,mul(ENV.dust,.8),.4);return}
+function drawEn(e,dead){if(e.k.stat)return drawStat(e,dead);if(e.und){const w=T(null,e.x,e.y,e.z);P(ROCK,w,0,.05,0,1.7,.7+V.sin(e.ph*9)*.1,1.7,mixc(COL.ground,COL.rock,.4),0,0,e.ph*2);if(rnd()<.5)puff(e.x+rnd(-.6,.6),e.y+.2,e.z+rnd(-.6,.6),rnd(-1,1),rnd(.6,1.6),rnd(-1,1),.8,.3,.8,mul(ENV.dust,.8),.4);return}
 const k=e.k,t=e.t,hot=thermOn&&!dead,hit=e.fl>0,sc=k.sc,m=T(null,e.x,e.y,e.z,e.rx||0,e.a,e.rz||0,sc,sc,sc),I=P,wh=[.9,1.2,.8],F=c=>hot?THERM:hit?wh:e.cold>0?mixc(c,[.6,.9,1.3],.5):c,eh=hot?.8:hit?.5:0,bob=V.sin(e.gait*6.4)*.04,vE=dead?.1:2.2,tl=e.tel>0;
 if(e.cl&&!hot&&!dead&&!hit){G.put(BEV,T(m,0,1.1,0,0,0,0,.6,1.7,.4),[.3,.5,.7],.12+.05*V.sin(e.ph*8));G.put(SPH,T(m,0,1.7,.1,0,0,0,.34,.34,.34),VENT,.18);return}
 if(e.burn>0&&rnd()<.4)puff(e.x+rnd(-.3,.3),e.y+rnd(.5,1.5),e.z+rnd(-.3,.3),0,1.6,0,.4,.25,-.4,[1.8,.7,.12]);
