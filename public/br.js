@@ -21,7 +21,7 @@ function brRevive(id){if(id===net.id||net.host&&rem.has(id)&&rem.get(id).bot)brS
 /* bleeding out, and the revive you are giving */
 function brDownStep(dt){if(pl.down&&!pl.dead){if(!brUp(net.id))return die(pl.downBy||0,'',0);if(!brHelped(net.id,pl)){pl.hp-=dt*100/BR_BLEED;if(pl.hp<=0)die(pl.downBy||0,'',0)}}
 if(pl.rvId){const f=brBody(pl.rvId);if(pl.dead||pl.down||!f||f.dead||!brIsDown(pl.rvId)||hyp(f.x-pl.x,f.z-pl.z)>2.8||pl.fireN){pl.rvId=0;pl.rvT=0}else if((pl.rvT+=dt)>=BR_REVIVE){brRevive(pl.rvId);brNote(nameOf(net.id)+' revived '+nameOf(pl.rvId));pl.rvId=0;pl.rvT=0}}}
-function brKnife(){if(pl.down||pl.pod||pl.mcd>0||pl.swap>0)return;pl.mcd=4;pl.melee=.4;pl.rl=0;const F=fwd();addN({x:pl.x+F[0]*.4,y:pl.eye-.08,z:pl.z+F[2]*.4,vx:F[0]*38,vy:F[1]*38+.4,vz:F[2]*38,t:1.2,r:0,d:60,src:'me',kd:'kn',w:'kn'});sfx('swing',null,.8,1.4);man('effort',.4)}
+function brKnife(){if(pl.down||pl.pod||pl.aboard||inShip()||pl.mcd>0||pl.swap>0)return;pl.mcd=4;pl.melee=.4;pl.rl=0;const F=fwd();addN({x:pl.x+F[0]*.4,y:pl.eye-.08,z:pl.z+F[2]*.4,vx:F[0]*38,vy:F[1]*38+.4,vz:F[2]*38,t:1.2,r:0,d:60,src:'me',kd:'kn',w:'kn'});sfx('swing',null,.8,1.4);man('effort',.4)}
 
 /* ---- roster ---- */
 function brRoster(o){o.tm={};o.bots=[];const ids=[net.id,...humans().map(r=>r.id)];ids.forEach((id,i)=>o.tm[id]=i/4|0);let n=0;for(let s=0;s<BRS;s++){let c=ids.filter(id=>o.tm[id]===s).length;while(c++<4){const id=1001+n++;o.bots.push(id);o.tm[id]=s}}}
@@ -194,7 +194,7 @@ endScreen(w===null?'Your squad placed '+place+' of '+BRS:won?'Your squad won':'S
 const brTime=t=>{t=V.max(0,V.ceil(t));return V.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function brHud(){const b=g.br,s=brSq(net.id),p=brMy()||{s:OUT},R_=brRing(V.max(0,b.t)),alive=Object.values(b.p).filter(q=>q.s===AL).length,md=g.o.md;
 txt('wv',brLeft()+' squads, '+alive+' alive');txt('left',b.t<0?'Dropping in '+V.ceil(-b.t):R_.r<=0?'The fire has closed':R_.closing?'Circle '+R_.i+' closing '+brTime(R_.end):'Circle '+R_.i+' closes in '+brTime(R_.wait));
-const mb=BT.melee;if(!vOf()){if(!mb.b.querySelector('.kn')){mb.b.innerHTML='<svg class="kn" viewBox="0 0 24 24"><path d="M20 4l-9 6-2 3 2 2 3-2 6-9zM9 13l-5 5 2 2 5-5M7 12l5 5"/></svg>';mb.b.setAttribute('aria-label','Throwing knife')}mb.b.style.opacity=pl.mcd>0?.35:''}
+
 txt('lives',pl.down?'Down: bleeding out, '+V.ceil(pl.hp/100*BR_BLEED)+'s':p.s===PIT?'In the Pit: beat '+nameOf(p.vs):p.s===QUEUE?'Down. Waiting for the Pit':p.s===WAIT?'Back in a moment':p.s===OUT?(b.gone[s]?'Squad out':'Out. A squadmate can buy you back'):md==='brr'?(b.t<540?'Respawns on':'No more respawns'):md==='br'?(!p.pit&&b.t<540?'Pit chance ready':'No second chance'):'Respawns on');
 txt('cash',md==='brc'?brCashFmt(b.money[s])+' · earned '+brCashFmt(b.earn[s])+' · rank '+(1+b.earn.filter((v,i)=>i!==s&&!b.gone[i]&&v>b.earn[s]).length)+' · '+brTime(900-V.max(0,b.t)):brCashFmt(b.money[s])+' squad money');
 txt('mis',brMates(s).filter(i=>i!==net.id).map(i=>nameOf(i)+': '+(brIsDown(i)&&b.p[i].s===AL?'DOWN':['up','returning','waiting','in the Pit','out'][b.p[i].s])).join('\n'));

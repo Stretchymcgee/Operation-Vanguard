@@ -26,6 +26,8 @@ Three a day (easy, medium, hard), picked from the date in public/daily.js. XP is
 - **Cash grab**: collect the most money in 15 minutes. You respawn unless your whole squad is down at once.
 - **Reload**: respawns until circle 3, then only buy-backs. Last squad alive wins.
 
-In all three, a fighter with a squadmate still standing is knocked down instead of dying: 30 seconds to bleed out, 5 seconds to revive. Melee is replaced by a throwing knife, which strips a shield and finishes a downed fighter.
+In all three, a fighter with a squadmate still standing is knocked down instead of dying: 30 seconds to bleed out, 5 seconds to revive.
+
+Every mode: melee is a throwing knife, which strips a shield and, in battle royale, finishes a downed fighter. The Guardian mech keeps its stomp.
 
 The code is in `public/br.js`.
